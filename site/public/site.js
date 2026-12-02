@@ -8,7 +8,10 @@
     // /download starts the download once per visit, after the page has rendered. Buttons elsewhere are plain
     // links to the DMG, so a click starts the download inside the click itself (no timer, no iframe).
     const auto = document.querySelector('[data-autodl]');
-    if (auto) {
+    // Crawlers and automated browsers stay on the page: following the DMG link takes Google's renderer to
+    // GitHub's file host, which robots.txt blocks, so Search Console reported /download as blocked.
+    const bot = navigator.webdriver || /bot|crawl|spider|slurp|inspectiontool|lighthouse|headless|preview/i.test(navigator.userAgent);
+    if (auto && !bot) {
       let done = false; try { done = sessionStorage.getItem('aum-autodl') === '1'; } catch {}
       if (!done) setTimeout(() => {
         try { sessionStorage.setItem('aum-autodl', '1'); } catch {}
