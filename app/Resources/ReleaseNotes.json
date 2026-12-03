@@ -1,4 +1,7 @@
 {
+  "1.1.3": [
+    "When Codex stops you at a limit, the app now shows that limit as full, even if the last reading Codex logged was 99%."
+  ],
   "1.1.2": [
     "Works with the Claude Code that comes with the Claude desktop app, so a Mac with only the desktop app now shows its limits.",
     "Choosing an app instead of the claude tool in Settings no longer causes a \"Permission denied\" error.",

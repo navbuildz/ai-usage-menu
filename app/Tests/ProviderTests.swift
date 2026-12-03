@@ -81,6 +81,32 @@ final class ProviderTests: XCTestCase {
         XCTAssertNil(ClaudeParser.reset("Apr 1 at 7am",zone: "invalid",after: winter))
     }
 
+    /// Codex refuses a turn at the limit without logging a new reading (2026-12-02: last reading 99%,
+    /// Codex said 0% left). A refusal after the reading fills that window; one before it does not.
+    func testCodexRefusalAfterLastReadingMeansFull() throws {
+        let reading = #"{"timestamp":"2026-12-03T02:23:09.567Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"limit_id":"codex","primary":{"used_percent":99.0,"window_minutes":300,"resets_at":1796275639},"secondary":{"used_percent":48.0,"window_minutes":10080,"resets_at":1796791627},"credits":{"has_credits":false,"unlimited":false,"balance":"0"},"plan_type":"plus","rate_limit_reached_type":null}}}"#
+        let refusal = #"{"timestamp":"2026-12-03T02:23:09.836Z","type":"event_msg","payload":{"type":"task_complete","turn_id":"t","last_agent_message":null,"error":{"message":"You've hit your usage limit. Try again at 9:27 PM.","codex_error_info":"usage_limit_exceeded"}}}"#
+        let other = #"{"timestamp":"2026-12-03T02:23:13.201Z","type":"event_msg","payload":{"type":"item_completed"}}"#
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("codex-refusal-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let after = folder.appendingPathComponent("rollout-after.jsonl"), before = folder.appendingPathComponent("rollout-before.jsonl")
+        try [reading, refusal, other].joined(separator: "\n").appending("\n").write(to: after, atomically: true, encoding: .utf8)
+        try [refusal, reading, other].joined(separator: "\n").appending("\n").write(to: before, atomically: true, encoding: .utf8)
+        let full = try XCTUnwrap(CodexProvider.latest(in: after))
+        XCTAssertEqual(full.limits.map(\.usedPercent), [100, 48])
+        XCTAssertEqual(full.state, .limitReached("session"))
+        let stale = try XCTUnwrap(CodexProvider.latest(in: before))
+        XCTAssertEqual(stale.limits.map(\.usedPercent), [99, 48])
+        XCTAssertEqual(stale.state, .ready)
+        // Another session's newer 99% (its reset a second later) still merges to full.
+        var newer = stale; newer.asOf = full.asOf.addingTimeInterval(30)
+        newer.limits[0] = LimitWindow(label: "Session", usedPercent: 99, resetsAt: Date(timeIntervalSince1970: 1796275640), windowMinutes: 300, source: "Last Codex activity")
+        let merged = try XCTUnwrap(CodexProvider.merge([newer, full]))
+        XCTAssertEqual(merged.limits.first?.usedPercent, 100)
+        XCTAssertEqual(merged.state, .limitReached("session"))
+    }
+
     func testCodexWindowsAndNulls() throws {
         let text = try fixture("rate-limits","jsonl")
         let s = try XCTUnwrap(CodexParser.parse(Data(text.utf8)))
@@ -173,7 +199,7 @@ final class ProviderTests: XCTestCase {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["AI_USAGE_MENU_LIVE"] == "1")
         for provider: any Provider in [ClaudeCodeProvider(),CodexProvider()] {
             let snapshot = await provider.read()
-            if provider.id == "codex" { print("Codex read state: \(snapshot.state)") }
+            if provider.id == "codex" { print("Codex read state: \(snapshot.state) \(snapshot.limits.map { "\($0.label) \($0.usedPercent ?? -1)" })") }
             XCTAssertFalse(snapshot.limits.isEmpty,"\(provider.displayName) returned no windows")
             print("\(provider.displayName): \(snapshot.limits.count) parsed windows")
         }

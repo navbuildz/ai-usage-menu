@@ -1,6 +1,7 @@
 // Codex provider: the code that touches your Codex data.
 // Reads:  the auth_mode field of ~/.codex/auth.json (no other field is decoded), and the last
-//         rate-limit event at the end of the most recently written ~/.codex/sessions rollout files.
+//         rate-limit event at the end of the most recently written ~/.codex/sessions rollout files,
+//         and any later "usage_limit_exceeded" refusal.
 // Runs:   nothing.
 // Writes: nothing.
 // Sends:  nothing.
@@ -65,6 +66,33 @@ enum CodexParser {
         else if result.limits.allSatisfy({ $0.usedPercent == nil }) { result.state = .noLimits; result.limits = [] }
         return result
     }
+
+    /// Codex refuses a turn at the limit without logging a new reading, so the last reading can say
+    /// 99% while Codex says 0% left (Nav, 2026-12-02). A refusal after the reading fills the fullest
+    /// window that has not reset yet, and the snapshot reads as limit reached.
+    static func applyRefusal(to snapshot: ProviderSnapshot, at date: Date) -> ProviderSnapshot {
+        var result = snapshot
+        let open = result.limits.indices.filter { result.limits[$0].resetsAt.map { $0 > date } ?? true }
+        guard let index = open.max(by: { (result.limits[$0].usedPercent ?? -1) < (result.limits[$1].usedPercent ?? -1) }),
+              result.limits[index].usedPercent != nil else { return result }
+        let limit = result.limits[index]
+        result.limits[index] = LimitWindow(label: limit.label, usedPercent: 100, resetsAt: limit.resetsAt, windowMinutes: limit.windowMinutes, source: limit.source)
+        if case .ready = result.state { result.state = .limitReached(limit.label.lowercased()) }
+        return result
+    }
+
+    /// The time on a refusal line (task_complete with codex_error_info usage_limit_exceeded), if it is one.
+    static func refusalDate(_ line: Data) -> Date? {
+        struct Line: Decodable {
+            struct Payload: Decodable { struct Failure: Decodable { var codex_error_info: String? }; var type: String; var error: Failure? }
+            var timestamp: String; var type: String; var payload: Payload
+        }
+        guard let event = try? JSONDecoder().decode(Line.self, from: line), event.type == "event_msg",
+              event.payload.error?.codex_error_info == "usage_limit_exceeded" else { return nil }
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: event.timestamp) ?? ISO8601DateFormatter().date(from: event.timestamp)
+    }
 }
 
 struct CodexProvider: Provider {
@@ -103,10 +131,17 @@ struct CodexProvider: Provider {
     static func merge(_ snapshots: [ProviderSnapshot]) -> ProviderSnapshot? {
         guard var result = snapshots.max(by: { $0.asOf < $1.asOf }) else { return nil }
         result.limits = result.limits.map { limit in
-            let peers = snapshots.flatMap(\.limits).filter { $0.label == limit.label && $0.resetsAt == limit.resetsAt }
+            // Sessions report the same reset a second apart (1796275639 and 1796275640), so match within a minute.
+            let peers = snapshots.flatMap(\.limits).filter { peer in
+                peer.label == limit.label && (peer.resetsAt == limit.resetsAt || (peer.resetsAt.flatMap { a in limit.resetsAt.map { abs(a.timeIntervalSince($0)) < 60 } } ?? false))
+            }
             guard let top = peers.compactMap(\.usedPercent).max(), top > (limit.usedPercent ?? -1) else { return limit }
             return LimitWindow(label: limit.label, usedPercent: top, resetsAt: limit.resetsAt, windowMinutes: limit.windowMinutes, source: limit.source)
         }
+        // A refusal seen in any session means that window is full, even if a newer session last logged 99%.
+        if case .ready = result.state, let reached = snapshots.lazy.compactMap({ snapshot -> String? in
+            if case .limitReached(let text) = snapshot.state { return text }; return nil
+        }).first, result.limits.contains(where: { $0.usedPercent == 100 }) { result.state = .limitReached(reached) }
         return result
     }
 
@@ -158,6 +193,7 @@ struct CodexProvider: Provider {
         var position = try handle.seekToEnd()
         var suffix = Data()
         var skippingLongLine = false
+        var refusedAt: Date? // read backward, so a later refusal is seen first
         while position > 0 {
             let length = Int(min(position, 65536))
             position -= UInt64(length)
@@ -171,8 +207,10 @@ struct CodexProvider: Provider {
                 }
                 guard complete else { return nil }
                 defer { suffix.removeAll(); skippingLongLine = false }
-                guard !skippingLongLine, suffix.range(of: Data("\"token_count\"".utf8)) != nil else { return nil }
-                return CodexParser.parse(suffix)
+                guard !skippingLongLine else { return nil }
+                if refusedAt == nil, suffix.range(of: Data("usage_limit_exceeded".utf8)) != nil { refusedAt = CodexParser.refusalDate(suffix) }
+                guard suffix.range(of: Data("\"token_count\"".utf8)) != nil, let snapshot = CodexParser.parse(suffix) else { return nil }
+                return refusedAt.map { CodexParser.applyRefusal(to: snapshot, at: $0) } ?? snapshot
             }
             while let newline = data[..<end].lastIndex(of: 10) {
                 if let snapshot = consume(data[(newline+1)..<end], complete: true) { return snapshot }

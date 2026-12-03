@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 | 2026-12-02
+
+- When Codex stops you at a limit, the app now shows that limit as full, even if the last reading Codex logged was 99%.
+
 ## 1.1.2 | 2026-12-01
 
 - Works with the Claude Code that comes with the Claude desktop app, so a Mac with only the desktop app now shows its limits.
