@@ -1,7 +1,7 @@
 // Codex provider: the code that touches your Codex data.
 // Reads:  the auth_mode field of ~/.codex/auth.json (no other field is decoded), and the last
 //         rate-limit event at the end of the most recently written ~/.codex/sessions rollout files,
-//         plus whether a later line in that file is Codex refusing a turn with "usage_limit_exceeded".
+//         and any later "usage_limit_exceeded" refusal.
 // Runs:   nothing.
 // Writes: nothing.
 // Sends:  nothing.
@@ -193,8 +193,7 @@ struct CodexProvider: Provider {
         var position = try handle.seekToEnd()
         var suffix = Data()
         var skippingLongLine = false
-        // Read backward, so a refusal written after the last reading is seen before that reading.
-        var refusedAt: Date?
+        var refusedAt: Date? // read backward, so a later refusal is seen first
         while position > 0 {
             let length = Int(min(position, 65536))
             position -= UInt64(length)
