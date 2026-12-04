@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 | 2026-12-03
+
+- Choose whether the app shows what you've used or what's left. The setting now covers the menu bar, the window and the Dock, and your current Dock choice carries over.
+
 ## 1.1.3 | 2026-12-02
 
 - When Codex stops you at a limit, the app now shows that limit as full, even if the last reading Codex logged was 99%.

@@ -84,9 +84,11 @@ struct DisplayOptions: Equatable, Codable {
     /// "Fable" for that model's own weekly limit (falls back to all models when it isn't there).
     var menuWeeklyModel = ""
     var dockWeeklyModel = ""
-    /// Dock rings start empty and fill as you use a limit (false), or start full and shrink to
-    /// what is left, with the number showing percent left (true).
+    /// Show usage as Used (false) or Left (true), everywhere: Dock, window and menu bar (Nav,
+    /// 2026-12-03, after the Dock said 100 left while the window said 0% used). The key keeps its
+    /// old Dock-only name so a saved choice carries over. Colors, alerts and countdowns stay usage based.
     var dockRingsCountDown = false
+    var showsLeft: Bool { dockRingsCountDown }
     var dockTheme = AppTheme.system
     var theme = AppTheme.system
     var refreshMinutes = 5
@@ -173,6 +175,14 @@ extension Double {
         let whole = Int(rounded())
         return String(self < 100 ? min(99, whole) : whole)
     }
+    /// Percent left for a percent used, as a whole number that never reads 0 until the window is full.
+    var compactLeft: String {
+        let left = 100 - Swift.min(Swift.max(self, 0), 100)
+        let whole = Int(left.rounded())
+        return String(self < 100 ? Swift.max(1, whole) : 0)
+    }
+    /// The number to show for a percent used: used, or left when the app shows what is left.
+    func shown(left: Bool) -> String { left ? compactLeft : compactUsage }
 }
 
 extension ProviderState {

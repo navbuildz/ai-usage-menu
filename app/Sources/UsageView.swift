@@ -213,12 +213,12 @@ struct UsageView: View {
             if let provider, let snapshot {
                 let stale = snapshot.isStale(providerID: provider.id, at: now)
                 if !snapshot.limits.isEmpty {
-                    SummaryLine(limits: snapshot.limits, state: snapshot.state, stale: stale, now: now, thresholds: preferences.options.thresholds)
+                    SummaryLine(limits: snapshot.limits, state: snapshot.state, stale: stale, now: now, thresholds: preferences.options.thresholds, showsLeft: preferences.options.showsLeft)
                     VStack(spacing: 0) {
                         ForEach(snapshot.limits.indices, id: \.self) { index in
                             if index > 0 { Divider().opacity(0.45).padding(.horizontal, 16) }
                             LimitRow(limit: snapshot.limits[index], provider: provider.displayName, now: now,
-                                     thresholds: preferences.options.thresholds, stale: stale)
+                                     thresholds: preferences.options.thresholds, stale: stale, showsLeft: preferences.options.showsLeft)
                         }
                     }.background(Color("surface"), in: RoundedRectangle(cornerRadius: 16))
                     if snapshot.failedReads > 0 {
@@ -325,6 +325,7 @@ private struct SummaryLine: View {
     let stale: Bool
     let now: Date
     let thresholds: Thresholds
+    var showsLeft = false
     var body: some View {
         let top = limits.compactMap { limit in limit.percent(at: now).map { (limit, $0) } }.max { $0.1 < $1.1 }
         // A limit hit in a window that has reset since the reading is no longer reached.
@@ -334,7 +335,7 @@ private struct SummaryLine: View {
             let reset = limit.resetsAt.flatMap { $0 > now ? " · resets in " + countdown($0, now) : nil } ?? ""
             HStack(spacing: 6) {
                 Circle().fill(Color(nsColor: thresholds.color(percent))).frame(width: 8, height: 8)
-                Text("\(limit.title) \(percent.compactUsage)% used" + reset).font(.subheadline.weight(.semibold))
+                Text("\(limit.title) \(percent.shown(left: showsLeft))% \(showsLeft ? "left" : "used")" + reset).font(.subheadline.weight(.semibold))
             }
             .accessibilityElement(children: .combine)
         }
@@ -368,14 +369,17 @@ private struct LimitRow: View {
     let now: Date
     let thresholds: Thresholds
     let stale: Bool
+    var showsLeft = false
 
     var body: some View {
         let percent = limit.percent(at: now)
         // A reading from an earlier Codex session keeps its colors: within a window usage only
         // changes when Codex is used, so the numbers still hold (the note under the rows says so).
         let tint = percent.map { Color(nsColor: thresholds.color($0)) } ?? Color("textSecondary")
-        let fraction = min(1, max(0, (percent ?? 0) / 100))
-        let elapsed = Pace.elapsedFraction(limit, at: now)
+        // Left mode: the ring starts full and shrinks to what is left, and the time tick shows the time left.
+        let usedFraction = min(1, max(0, (percent ?? 0) / 100))
+        let fraction = showsLeft ? (percent == nil ? 0 : 1 - usedFraction) : usedFraction
+        let elapsed = Pace.elapsedFraction(limit, at: now).map { showsLeft ? 1 - $0 : $0 }
         let pace = stale ? nil : Pace.evaluate(limit, at: now)
         let reset: String = limit.resetsAt.map { date in
             date <= now ? "Reset. The next window starts when you use \(provider)." : "Resets in " + countdown(date, now) + " · " + resetClock(date, now)
@@ -392,9 +396,14 @@ private struct LimitRow: View {
                         .offset(y: -26).rotationEffect(.degrees(elapsed * 360))
                         .accessibilityHidden(true)
                 }
-                Text(percent.map { $0.compactUsage + "%" } ?? "–")
-                    .font(.system(size: 16, weight: .bold, design: .rounded)).monospacedDigit()
-                    .lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 5)
+                VStack(spacing: -1) {
+                    Text(percent.map { $0.shown(left: showsLeft) + "%" } ?? "–")
+                        .font(.system(size: 16, weight: .bold, design: .rounded)).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                    if showsLeft, percent != nil {
+                        Text("left").font(.system(size: 9, weight: .medium)).foregroundStyle(Color("textSecondary"))
+                    }
+                }.padding(.horizontal, 5)
             }.frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 3) {
                 Text(limit.title).font(.headline)
@@ -415,7 +424,7 @@ private struct LimitRow: View {
         var parts: [String] = [provider, limit.title]
         if let percent {
             let used: String = percent.compactUsage
-            let left: String = (100 - percent).compactUsage
+            let left: String = percent.compactLeft
             parts.append(used + " percent used, " + left + " percent left")
         } else {
             parts.append("Usage unavailable")

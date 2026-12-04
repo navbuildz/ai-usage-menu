@@ -1,6 +1,6 @@
 # AI Usage Menu listing kit
 
-The one place to pull copy and images for any directory, listing or launch site, checked against what ships today: AI Usage Menu 1.1.3 for Mac (updated 2026-12-02).
+The one place to pull copy and images for any directory, listing or launch site, checked against what ships today: AI Usage Menu 1.2.0 for Mac (updated 2026-12-03).
 
 If a fact here disagrees with the live site, the site wins, and the kit gets fixed.
 
@@ -24,7 +24,7 @@ If a fact here disagrees with the live site, the site wins, and the kit gets fix
 | Pricing model | Free |
 | Pricing line | Free, with no paid tier, no account and no ads |
 | License | Open source, MIT |
-| Current version | 1.1.3 (signed with Developer ID and notarized by Apple, updates itself) |
+| Current version | 1.2.0 (signed with Developer ID and notarized by Apple, updates itself) |
 | Download size | 5.5 MB |
 | Languages | English |
 | Category | Developer Tools. Second choice: Productivity, then AI tools or Menu bar apps |
@@ -67,7 +67,7 @@ AI Usage Menu is a free, open source Mac app that shows your Claude Code and Cod
 
 In the menu bar. Pick one number or two: your 5-hour session, your weekly limit, or both stacked. A small level bar beside each number fills as you use more.
 
-In the Dock. The app icon becomes a live gauge. The upper ring is the session and the lower ring is the week, each one green, amber or red for its level. Rings can fill up as you use a limit or count down to what you have left. When a limit is full, the number switches to the time until it resets, such as 2h and then 47m.
+In the Dock. The app icon becomes a live gauge. The upper ring is the session and the lower ring is the week, each one green, amber or red for its level. Rings fill up as you use a limit. Prefer to see what's left? One setting switches the Dock, the menu bar and the window to count down instead. When a limit is full, the number switches to the time until it resets, such as 2h and then 47m.
 
 In the window. Click the menu bar item for the full picture: how much of each limit is used, when it resets, and a pace line such as "At this pace, full in about 18h". You see the 5-hour session, the weekly limit for all models and per-model weekly limits such as Fable. The Codex tab shows its 5-hour window and weekly cap side by side.
 

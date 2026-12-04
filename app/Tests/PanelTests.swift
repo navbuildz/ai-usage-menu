@@ -50,8 +50,12 @@ final class PanelTests: XCTestCase {
         ]
         cases.append(("codex-plan", "codex", codex))
         cases.append(("unknown","claude",.init(asOf:now,state:.unknownFormat,rawText:"Unrecognized fixture output")))
+        // The same readings with "Show usage as: Left" (Nav, 2026-12-03).
+        cases += [("normal-left","claude",normal),("codex-plan-left","codex",codex),("limit-reached-left","codex",reached),("stale-left","codex",stale)]
         let preferences = DisplayPreferences(defaults: UserDefaults(suiteName:"ai.aiusagemenu.tests.panel")!)
+        defer { preferences.options.dockRingsCountDown = false }
         for (name,id,snapshot) in cases {
+            preferences.options.dockRingsCountDown = name.hasSuffix("-left")
             let providers = ["claude","codex"].map { FixtureProvider(id:$0,result:$0 == id ? snapshot : missing) }
             let store = UsageStore(providers:providers)
             let loaded = expectation(description:"Load fixtures")

@@ -6,6 +6,27 @@ final class HardeningTests: XCTestCase {
     private func date(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
 
     // [A1] Only Claude Code's cost summary means "no plan". Anything else is an unknown format.
+    /// One Used/Left setting for every surface (Nav, 2026-12-03): the saved Dock choice carries over,
+    /// left never reads 0 until full, and the menu bar shows what is left.
+    @MainActor func testUsedOrLeftAppliesEverywhere() throws {
+        var saved = DisplayOptions(); saved.dockRingsCountDown = true
+        XCTAssertTrue(try JSONDecoder().decode(DisplayOptions.self, from: JSONEncoder().encode(saved)).showsLeft, "the old Dock choice becomes the global one")
+        XCTAssertFalse(DisplayOptions().showsLeft)
+        XCTAssertEqual([0, 28, 99.6, 100, 140].map(\.compactLeft), ["100", "72", "1", "0", "0"])
+        XCTAssertEqual(28.0.shown(left: false), "28")
+        XCTAssertEqual(28.0.shown(left: true), "72")
+        let appearance = try XCTUnwrap(NSAppearance(named: .aqua))
+        var options = DisplayOptions(); options.dockRingsCountDown = true
+        let single = MenuItemVisual(value: .value(72, "provider-codex"), provider: nil, options: options, appearance: appearance)
+        XCTAssertEqual(single.title, "28%")
+        options.twoMenuNumbers = true
+        let pair = DockSnapshot(indicator: .value(30, "provider-codex"), thresholds: Thresholds(), session: 30, weekly: 57)
+        let double = MenuItemVisual(value: pair.indicator, pair: pair, provider: nil, options: options, appearance: appearance)
+        XCTAssertEqual(double.usageDescription, "5-hour 70%, weekly 43%, left")
+        options.dockRingsCountDown = false
+        XCTAssertEqual(MenuItemVisual(value: pair.indicator, pair: pair, provider: nil, options: options, appearance: appearance).usageDescription, "5-hour 30%, weekly 57%")
+    }
+
     /// PR #6: a folder or an app bundle is never a Claude Code path, even though its x bit is set.
     func testOnlyARegularExecutableFileIsRunnable() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("runnable-\(UUID().uuidString)")

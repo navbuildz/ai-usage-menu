@@ -19,10 +19,10 @@ enum MenuGauge {
 
     /// The single-number icon: one level bar. It is a template image, so macOS draws it black or
     /// white to match the menu bar, in light, dark and tinted wallpapers alike.
-    static func image(percent: Double, thresholds: Thresholds, appearance: NSAppearance? = nil) -> NSImage {
+    static func image(percent: Double, thresholds: Thresholds, appearance: NSAppearance? = nil, showsLeft: Bool = false) -> NSImage {
         let tier = thresholds.tier(percent)
         let image = NSImage(size: .init(width: 18, height: 18), flipped: false) { _ in
-            drawBar(percent: percent, in: NSRect(x: 2, y: 7, width: 14, height: 4), color: .black)
+            drawBar(percent: showsLeft ? 100 - min(max(percent, 0), 100) : percent, in: NSRect(x: 2, y: 7, width: 14, height: 4), color: .black)
             return true
         }
         image.isTemplate = true
@@ -79,13 +79,15 @@ struct MenuItemVisual {
     var usageDescription: String?
 
     init(value: Indicator, pair: DockSnapshot? = nil, countdown: TimeInterval? = nil, provider: (any Provider)?, options: DisplayOptions, appearance: NSAppearance) {
-        let singleTitle = value.percent.flatMap { options.showPercent ? (countdown.map(DockSnapshot.countdown) ?? $0.compactUsage + "%") : nil } ?? (value == .warning ? "⚠" : "")
+        let left = options.showsLeft
+        let singleTitle = value.percent.flatMap { options.showPercent ? (countdown.map(DockSnapshot.countdown) ?? $0.shown(left: left) + "%") : nil } ?? (value == .warning ? "⚠" : "")
         if let countdown, options.showPercent { usageDescription = "limit reached, resets in " + DockSnapshot.countdown(countdown) }
         let ink = value.percent.map { options.thresholds.color($0) }
         iconTint = provider != nil && !options.showPercent ? ink : nil
         let symbol: NSImage?
         if provider == nil, let percent = value.percent {
-            symbol = MenuGauge.image(percent: percent, thresholds: options.thresholds, appearance: appearance)
+            // Left mode: the bar empties as you use the limit, like a battery.
+            symbol = MenuGauge.image(percent: percent, thresholds: options.thresholds, appearance: appearance, showsLeft: left)
         } else {
             symbol = NSImage(named: provider?.glyph ?? "UsageTemplate")?.copy() as? NSImage
             symbol?.size = .init(width: 18, height: 18)
@@ -97,8 +99,8 @@ struct MenuItemVisual {
             return
         }
         // A full window shows the time to its reset instead of 100%.
-        let labels = [(pair.session, pair.sessionLeft), (pair.weekly, pair.weeklyLeft)].map { percent, left in left.map(DockSnapshot.countdown) ?? percent.map { $0.compactUsage + "%" } ?? "–" }
-        usageDescription = "5-hour " + labels[0] + ", " + (options.menuWeeklyModel.isEmpty ? "weekly " : options.menuWeeklyModel + " weekly ") + labels[1]
+        let labels = [(pair.session, pair.sessionLeft), (pair.weekly, pair.weeklyLeft)].map { percent, wait in wait.map(DockSnapshot.countdown) ?? percent.map { $0.shown(left: left) + "%" } ?? "–" }
+        usageDescription = "5-hour " + labels[0] + ", " + (options.menuWeeklyModel.isEmpty ? "weekly " : options.menuWeeklyModel + " weekly ") + labels[1] + (left ? ", left" : "")
         title = ""
         let light = appearance.bestMatch(from: [.aqua, .darkAqua]) == .aqua
         let foreground: NSColor = light ? .black : .white
@@ -108,7 +110,10 @@ struct MenuItemVisual {
         let width = ceil(strings.map { $0.size().width }.max() ?? 0)
         // Without a provider glyph, two level bars stand beside the two numbers: session on top,
         // week below. A full window (counting down) draws a full bar.
-        let levels = [(pair.session, pair.sessionLeft), (pair.weekly, pair.weeklyLeft)].map { percent, left in left != nil ? 100 : percent }
+        let levels = [(pair.session, pair.sessionLeft), (pair.weekly, pair.weeklyLeft)].map { percent, wait -> Double? in
+            let used = wait != nil ? 100 : percent
+            return left ? used.map { 100 - min(max($0, 0), 100) } : used
+        }
         let bars = provider == nil
         let textX: CGFloat = bars ? 20 : 21
         image = NSImage(size: NSSize(width: textX + width, height: 22), flipped: false) { _ in
