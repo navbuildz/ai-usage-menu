@@ -166,8 +166,8 @@ enum DockIconRenderer {
             return
         }
         if snapshot.twoNumbers && (snapshot.session != nil || snapshot.weekly != nil) {
-            drawLabel(snapshot.sessionLeft.map(DockSnapshot.countdown) ?? snapshot.session.map { shown($0).compactUsage } ?? "–", fontSize: 17, ink: ink, y: 63, in: c)
-            drawLabel(snapshot.weeklyLeft.map(DockSnapshot.countdown) ?? snapshot.weekly.map { shown($0).compactUsage } ?? "–", fontSize: 23, ink: ink, y: 40, in: c)
+            drawLabel(snapshot.sessionLeft.map(DockSnapshot.countdown) ?? snapshot.session.map { $0.shown(left: snapshot.countsDown) } ?? "–", fontSize: 17, ink: ink, y: 63, in: c)
+            drawLabel(snapshot.weeklyLeft.map(DockSnapshot.countdown) ?? snapshot.weekly.map { $0.shown(left: snapshot.countsDown) } ?? "–", fontSize: 23, ink: ink, y: 40, in: c)
             return
         }
         guard let percent = snapshot.indicator.percent else {
@@ -176,7 +176,7 @@ enum DockIconRenderer {
         }
         let compact = size < 128
         let left = snapshot.centerIsWeekly ? snapshot.weeklyLeft : snapshot.sessionLeft
-        drawLabel(left.map(DockSnapshot.countdown) ?? shown(percent).compactUsage, fontSize: compact ? 27 : 20, ink: ink, in: c)
+        drawLabel(left.map(DockSnapshot.countdown) ?? percent.shown(left: snapshot.countsDown), fontSize: compact ? 27 : 20, ink: ink, in: c)
     }
 
     private static func drawLabel(_ digits: String, fontSize: CGFloat, ink: NSColor, y: CGFloat = 50, in context: CGContext) {

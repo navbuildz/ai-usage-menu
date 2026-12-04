@@ -132,6 +132,12 @@ struct DisplaySettings: View {
                     .font(.caption).foregroundStyle(Color("textSecondary")).padding(.vertical, 5)
             }
             row("Appearance") { themePicker($preferences.options.theme) }
+            row("Show usage as") {
+                Picker("Show usage as", selection: $preferences.options.dockRingsCountDown) {
+                    Text("Used").tag(false)
+                    Text("Left").tag(true)
+                }.labelsHidden().pickerStyle(.segmented).frame(width: 160)
+            }
             row("Refresh frequency") {
                 Picker("Refresh frequency", selection: $preferences.options.refreshMinutes) {
                     ForEach([2,5,10,15,30], id: \.self) { Text($0 == 5 ? "5 minutes (recommended)" : "\($0) minutes").tag($0) }
@@ -265,12 +271,6 @@ struct DisplaySettings: View {
                 if preferences.options.dockWindow == .weekly && !weeklyModelChoices(preferences.options.dockWeeklyModel).isEmpty {
                     weeklyRow("Weekly limit", selection: $preferences.options.dockWeeklyModel)
                 }
-            }
-            row("Rings") {
-                Picker("Dock rings", selection: $preferences.options.dockRingsCountDown) {
-                    Text("Fill up").tag(false)
-                    Text("Count down").tag(true)
-                }.labelsHidden().pickerStyle(.segmented).frame(width: 190)
             }
             row("Dock appearance") { themePicker($preferences.options.dockTheme) }
         }
