@@ -62,7 +62,7 @@ AI Usage Menu is a free, MIT-licensed Mac app that shows your **Claude Code usag
 
 ## Features
 
-### Your Claude and Codex limits, at a glance in the menu bar
+### Your Claude, Codex and Antigravity limits, at a glance in the menu bar
 
 Each window has its own percentage and reset time. In the menu bar, a small level bar fills as you use more. Turn on two numbers and the session and the week each get their own bar. Show one combined item, or one item per provider so Claude and Codex stay visible together.
 
@@ -89,9 +89,9 @@ Inspect local Claude Code activity over the last 24 hours or 7 days: sessions ac
   <img src="docs/readme/activity-light.png" width="460" alt="What's contributing card: 2,446 requests across 16 sessions, with start fresh when you switch tasks at 98 percent, review long-running sessions at 90 percent, check subagent models at 89 percent and trim INDEX.md at 22 percent">
 </picture>
 
-### Claude Code and Codex, side by side
+### Claude Code, Codex and Antigravity, side by side
 
-Switch provider tabs to see each one's limits, plan and reset times. Each reading shows a pace line ("At this pace, full in about 18h 6m" or "On track for this window"), and a Codex reading says which session it came from. A window that has reset since then reads 0%.
+Switch provider tabs to see each one's limits, plan and reset times. The Antigravity tab shows both of its model groups, Gemini models and Claude and GPT models, each with a 5-hour and a weekly limit, read from the Antigravity CLI (`agy`). Each reading shows a pace line ("At this pace, full in about 18h 6m" or "On track for this window"), and a Codex reading says which session it came from. A window that has reset since then reads 0%.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/providers-dark.png">
@@ -110,6 +110,7 @@ AI Usage Menu reads the same numbers Claude Code prints for `/usage` and keeps t
 | --- | --- | --- |
 | **Claude Code** | The output of Claude Code's own `/usage` command, plus one field of `~/.claude.json`, `cachedUsageUtilization`: the usage figures Claude Code saves when `/usage` runs, so your numbers are current rather than one refresh behind. No other field in that file is decoded. | Cookies, passwords, API keys, browser profiles, Keychain items |
 | **Codex** | The newest session log under `$CODEX_HOME/sessions` (default `~/.codex/sessions`), read from the end of the file, and only the `auth_mode` value of `~/.codex/auth.json`. | Keys, tokens or any other field of `auth.json` |
+| **Antigravity** | The answer to the Antigravity CLI's own usage command, `agy -p /usage --output-format json`: each model group's window, fraction left and reset time. It uses no tokens. | Your Google sign-in, keys, prompts or conversations |
 
 - Each Claude read runs in the same empty working directory, `~/Library/Application Support/AI Usage Menu/claude-workdir/`, so Claude Code's own project bookkeeping stays in one place.
 - Snapshots stay in memory and usage text is never logged.
@@ -170,6 +171,7 @@ The project is generated from `app/project.yml`; after changing targets or build
 | **Mac** | macOS 13 Ventura or later, on Apple silicon or Intel (one universal app) |
 | **Claude** | Claude Code installed and signed in with a Claude Pro, Max or Team plan |
 | **Codex** | Codex used with a ChatGPT plan sign-in on the same Mac |
+| **Antigravity** | The Antigravity CLI (`agy`) installed and signed in with your Google account ([install guide](https://aiusagemenu.com/antigravity-cli)) |
 | **Not supported** | API-key accounts, which have no plan limits to show |
 
 ## Settings
@@ -195,7 +197,7 @@ The project is generated from `app/project.yml`; after changing targets or build
 
 ## Claude usage trackers compared
 
-How Mac usage trackers for Claude and Codex get their data, from each project's own documentation, checked November 23, 2026 (the Antigravity column on December 5, 2026). "Not listed" means the project's documentation does not describe the feature. AI Usage Menu is the only menu bar and Dock app here that never uses your login tokens or cookies. See the [full Claude usage tracker comparison](https://aiusagemenu.com/compare).
+How Mac usage trackers for Claude, Codex and Antigravity get their data, from each project's own documentation, checked November 23, 2026 (the Antigravity column on December 5, 2026). "Not listed" means the project's documentation does not describe the feature. AI Usage Menu is the only menu bar and Dock app here that never uses your login tokens or cookies. See the [full Claude usage tracker comparison](https://aiusagemenu.com/compare).
 
 | Tool | Usage source | Uses your login tokens or cookies? | Price · License | Claude Code | Codex | Antigravity | Live Dock gauge | Activity breakdown | Network calls by the app | Limits shown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
