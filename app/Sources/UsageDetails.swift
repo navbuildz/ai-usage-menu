@@ -164,13 +164,13 @@ struct ProviderMessage: View {
         let isClaude = provider.id == "claude"
         switch snapshot.state {
         case .notInstalled:
-            let url = URL(string: isClaude ? "https://code.claude.com/docs/en/setup" : "https://developers.openai.com/codex/cli/")!
+            let url = URL(string: isClaude ? "https://code.claude.com/docs/en/setup" : provider.id == "antigravity" ? "https://antigravity.google/docs/cli/install" : "https://developers.openai.com/codex/cli/")!
             return allMissing
-                ? .init(icon: "link", tint: "violet", title: "Connect your first tool", body: "AI Usage Menu reads from Claude Code and Codex on this Mac. Install one and sign in with a plan to see its limits.", link: ("Install " + name, url))
+                ? .init(icon: "link", tint: "violet", title: "Connect your first tool", body: "AI Usage Menu reads from Claude Code, Codex and Antigravity on this Mac. Install one and sign in with a plan to see its limits.", link: ("Install " + name, url))
                 : .init(icon: "shippingbox", tint: "textSecondary", title: "\(name) isn't installed", body: "Install \(name) on this Mac to see its limits here.", link: ("Install " + name, url))
         case .signedOut:
             return .init(icon: "person.crop.circle.badge.exclamationmark", tint: "amber", title: "Sign in to \(name)",
-                         body: "Open Terminal, run the command below and sign in with your plan. Then check again.", action: "Check again", command: isClaude ? (snapshot.rawText ?? "claude auth login") : "codex login")
+                         body: "Open Terminal, run the command below and sign in with your plan. Then check again.", action: "Check again", command: isClaude ? (snapshot.rawText ?? "claude auth login") : provider.id == "antigravity" ? "agy" : "codex login")
         case .nonSubscription:
             return .init(icon: "gauge.with.dots.needle.0percent", tint: "textSecondary", title: "No plan limits to show",
                          body: isClaude ? "This Claude Code is signed in with an API key or a cloud provider, which bills per token and has no session or weekly limits. AI Usage Menu shows Claude Pro, Max and Team limits."

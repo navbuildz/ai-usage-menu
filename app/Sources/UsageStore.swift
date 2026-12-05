@@ -40,7 +40,7 @@ final class UsageStore: NSObject, ObservableObject {
     /// Where the last good readings are kept between launches; nil (tests) keeps nothing.
     private let saved: UserDefaults?
 
-    init(providers: [any Provider] = [ClaudeCodeProvider(), CodexProvider()], saved: UserDefaults? = nil) {
+    init(providers: [any Provider] = [ClaudeCodeProvider(), CodexProvider(), AntigravityProvider()], saved: UserDefaults? = nil) {
         self.providers = providers
         self.saved = saved
         super.init()

@@ -22,7 +22,7 @@ const stepIcons = ['download-simple','magnifying-glass','gauge'];
     <h1 data-reveal style="--d:1">{p.h1}</h1>
     <p class="lead" data-reveal style="--d:2">{p.answer}</p>
     <div class="actions" data-reveal style="--d:3"><a class="btn btn-primary" href={dmgUrl} data-cta="hero">Download free for Mac<Icon name="download-simple"/></a><a class="btn btn-ghost" href={repo} data-cta="read-code">Read the code<Icon name="arrow-up-right"/></a></div>
-    <div class="works" data-reveal style="--d:4"><span class="works-label">Works with</span><span class="wchip"><ProviderLogo id="claude"/>Claude Code</span><span class="wchip"><ProviderLogo id="codex"/>Codex</span><span class="works-mac">macOS 13 or later · Apple silicon and Intel</span></div>
+    <div class="works" data-reveal style="--d:4"><span class="works-label">Works with</span><span class="wchip"><ProviderLogo id="claude"/>Claude Code</span><span class="wchip"><ProviderLogo id="codex"/>Codex</span><span class="wchip"><ProviderLogo id="antigravity"/>Antigravity</span><span class="works-mac">macOS 13 or later · Apple silicon and Intel</span></div>
   </div>
   <div class="hero-art">
     <div class="stage" role="img" aria-label="AI Usage Menu showing the Claude Code session at 30 percent and the weekly limit at 57 percent, each with its own reset time, beside the menu bar reading and the Dock icon.">
@@ -61,7 +61,7 @@ const stepIcons = ['download-simple','magnifying-glass','gauge'];
 </section>
 
 <section class="sec split flip">
-  <div class="split-copy" data-reveal><span class="eyebrow"><ProviderLogo id="claude" class="ic"/><ProviderLogo id="codex" class="ic"/>Two providers</span><h2>{pair[0]}</h2><p class="lead"><TextLinks text={pair[1]} id={id}/></p><a class="arrow-link" href="/codex-usage">Check Codex usage<Icon name="arrow-right"/></a></div>
+  <div class="split-copy" data-reveal><span class="eyebrow"><ProviderLogo id="claude" class="ic"/><ProviderLogo id="codex" class="ic"/><ProviderLogo id="antigravity" class="ic"/>Three providers</span><h2>{pair[0]}</h2><p class="lead"><TextLinks text={pair[1]} id={id}/></p><a class="arrow-link" href="/codex-usage">Check Codex usage<Icon name="arrow-right"/></a></div>
   <div class="show" data-reveal style="--d:1"><AppPanel interactive id="pair"/></div>
 </section>
 
@@ -75,7 +75,7 @@ const stepIcons = ['download-simple','magnifying-glass','gauge'];
 
 <section class="sec">
   <div class="cards3" data-reveal-group>
-    <article class="card"><span class="ic-tile"><Icon name="lock-simple" duo/></span><h3>Private by design</h3><p>AI Usage Menu reads what Claude Code and Codex already show on your Mac. There is no cookie, password or key to paste.</p><a class="card-foot stretch" href="/privacy">How privacy works<Icon name="arrow-right"/></a></article>
+    <article class="card"><span class="ic-tile"><Icon name="lock-simple" duo/></span><h3>Private by design</h3><p>AI Usage Menu reads what Claude Code, Codex and Antigravity already show on your Mac. There is no cookie, password or key to paste.</p><a class="card-foot stretch" href="/privacy">How privacy works<Icon name="arrow-right"/></a></article>
     <article class="card"><span class="ic-tile"><Icon name="git-branch" duo/></span><h3>{open[0]}</h3><p><TextLinks text={open[1]} id={id}/></p><a class="card-foot stretch" href={repo} data-cta="read-code">Read the code on GitHub<Icon name="arrow-up-right"/></a></article>
     <article class="card"><span class="ic-tile"><Icon name="lightning" duo/></span><h3>Set up in a minute</h3><p>Install it, open it and review the providers it finds. Then choose what the menu bar and Dock show.</p><a class="card-foot stretch" href={dmgUrl} data-cta="card">Download for Mac<Icon name="arrow-right"/></a></article>
   </div>

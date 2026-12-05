@@ -42,6 +42,7 @@
 		5241A559A42F6218B29FAC18 /* usage-0-128.png in Resources */ = {isa = PBXBuildFile; fileRef = 48FECC5B0659E34BDB9273AE /* usage-0-128.png */; };
 		5A042D8098F4AC6D44D083F5 /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5404D2D55D03B1C0E3B74B7 /* AppServices.swift */; };
 		5DC958876CAEC3FAD99ED896 /* usage-12-32.png in Resources */ = {isa = PBXBuildFile; fileRef = 434163F2C27F1BABD4188CBB /* usage-12-32.png */; };
+		6A70296F4D30B7D37451C157 /* antigravity-usage.json in Resources */ = {isa = PBXBuildFile; fileRef = 999F35FD7AA0DCA23EA36509 /* antigravity-usage.json */; };
 		721B18F46BAF2BF736030DD2 /* usage-94-128.png in Resources */ = {isa = PBXBuildFile; fileRef = 7E194AA1D1D50AA6968A007D /* usage-94-128.png */; };
 		755906CDDE8E06C5A89831FE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90A390712ABFAD3DCFD18B23 /* AppDelegate.swift */; };
 		75DF6361F93631F37AEBA664 /* ReleaseNotes.json in Resources */ = {isa = PBXBuildFile; fileRef = 6BEFAB5DFAFDB0788762EBC6 /* ReleaseNotes.json */; };
@@ -51,6 +52,7 @@
 		81649378E2020E7A66498305 /* SoakTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3E6E61B65C5FF87F7DFBA94 /* SoakTests.swift */; };
 		81BC81BA2CC9B43F6A4157D6 /* DisplaySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85833BFB82AEF49C5BF217FB /* DisplaySettings.swift */; };
 		8F7537B1C9EF72107369DE79 /* usage-30-32.png in Resources */ = {isa = PBXBuildFile; fileRef = 5C1787DC72FD89891C7D8AD5 /* usage-30-32.png */; };
+		91CC3EE5525765B337DBE3C5 /* AntigravityProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC2967245079D0E961338178 /* AntigravityProvider.swift */; };
 		921D38747D3CE64A077B0F39 /* subscription.txt in Resources */ = {isa = PBXBuildFile; fileRef = DE691EAB1A1A0C8D5F868A44 /* subscription.txt */; };
 		951EBBC34460FCD67463FB29 /* UpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C315B9D2ED0AC18A2769AE26 /* UpdateService.swift */; };
 		9A6AB9D724D51E6D4E5AC025 /* usage-30-128.png in Resources */ = {isa = PBXBuildFile; fileRef = 10021DCC4FF53DD68BAB1B0A /* usage-30-128.png */; };
@@ -134,6 +136,7 @@
 		8E57B5E91F1166FF30686F51 /* Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Onboarding.swift; sourceTree = "<group>"; };
 		90A390712ABFAD3DCFD18B23 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		972786359BE0C5B36A6C1987 /* codex-stale-32.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "codex-stale-32.png"; sourceTree = "<group>"; };
+		999F35FD7AA0DCA23EA36509 /* antigravity-usage.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "antigravity-usage.json"; sourceTree = "<group>"; };
 		A2E1308D85A1649464AA3743 /* auth-apikey.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "auth-apikey.json"; sourceTree = "<group>"; };
 		A30C1B4901C696AACBF74A96 /* UsageDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageDetails.swift; sourceTree = "<group>"; };
 		A3E6E61B65C5FF87F7DFBA94 /* SoakTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoakTests.swift; sourceTree = "<group>"; };
@@ -150,6 +153,7 @@
 		C65E7EC2A17D399EB29531A0 /* claude-api-key.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "claude-api-key.txt"; sourceTree = "<group>"; };
 		DA95929C7ACAD18C75A734A0 /* null-limits.jsonl */ = {isa = PBXFileReference; path = "null-limits.jsonl"; sourceTree = "<group>"; };
 		DB02AD054BAD3912030685CF /* usage-72-128.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "usage-72-128.png"; sourceTree = "<group>"; };
+		DC2967245079D0E961338178 /* AntigravityProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntigravityProvider.swift; sourceTree = "<group>"; };
 		DE691EAB1A1A0C8D5F868A44 /* subscription.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = subscription.txt; sourceTree = "<group>"; };
 		DEC0CD6811B9E869830CA73E /* auto-both-32.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "auto-both-32.png"; sourceTree = "<group>"; };
 		E20F8E4B3073744389DCC6A5 /* two-numbers-dark-32.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "two-numbers-dark-32.png"; sourceTree = "<group>"; };
@@ -208,6 +212,7 @@
 		24F163FE6FE531D8D7DB2472 /* Fixtures */ = {
 			isa = PBXGroup;
 			children = (
+				999F35FD7AA0DCA23EA36509 /* antigravity-usage.json */,
 				A2E1308D85A1649464AA3743 /* auth-apikey.json */,
 				C65E7EC2A17D399EB29531A0 /* claude-api-key.txt */,
 				20CCFB6492C8285788F58A65 /* claude-bedrock.txt */,
@@ -291,6 +296,7 @@
 		8821A94C7F5F7DDDF08C7037 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				DC2967245079D0E961338178 /* AntigravityProvider.swift */,
 				90A390712ABFAD3DCFD18B23 /* AppDelegate.swift */,
 				E5404D2D55D03B1C0E3B74B7 /* AppServices.swift */,
 				5CDF24D377F5A46B5B49325F /* ClaudeCodeProvider.swift */,
@@ -415,6 +421,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6A70296F4D30B7D37451C157 /* antigravity-usage.json in Resources */,
 				785BD15300C21AC99DC84304 /* auth-apikey.json in Resources */,
 				FD69B1B5BF953D15227D1F21 /* auto-both-128.png in Resources */,
 				25E79A6D064A7030F085CA94 /* auto-both-32.png in Resources */,
@@ -490,6 +497,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				91CC3EE5525765B337DBE3C5 /* AntigravityProvider.swift in Sources */,
 				755906CDDE8E06C5A89831FE /* AppDelegate.swift in Sources */,
 				5A042D8098F4AC6D44D083F5 /* AppServices.swift in Sources */,
 				3B2EAFC88B199E2A8DA089BA /* BrandColors.swift in Sources */,
@@ -621,7 +629,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				ENABLE_APP_SANDBOX = NO;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -630,7 +638,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.aiusagemenu.app;
 				PRODUCT_NAME = "AI Usage Menu";
 				SDKROOT = macosx;
@@ -644,7 +652,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				ENABLE_APP_SANDBOX = NO;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -653,7 +661,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.aiusagemenu.app;
 				PRODUCT_NAME = "AI Usage Menu";
 				SDKROOT = macosx;

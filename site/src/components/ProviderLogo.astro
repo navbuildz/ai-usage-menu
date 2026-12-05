@@ -1,9 +1,11 @@
 ---
-// Real provider marks (Lobe Icons, MIT; see src/logos/LICENSE.md): Claude for Claude Code, OpenAI for Codex.
+// Real provider marks (Lobe Icons, MIT; see src/logos/LICENSE.md): Claude for Claude Code, OpenAI for Codex,
+// Antigravity for Antigravity.
 import claude from '../logos/claude.svg?raw';
 import openai from '../logos/openai.svg?raw';
+import antigravity from '../logos/antigravity.svg?raw';
 const {id, label=false, class:cls=''} = Astro.props;
-const svg = id==='codex' ? openai : claude;
-const name = id==='codex' ? 'Codex' : 'Claude Code';
+const svg = id==='codex' ? openai : id==='antigravity' ? antigravity : claude;
+const name = id==='codex' ? 'Codex' : id==='antigravity' ? 'Antigravity' : 'Claude Code';
 ---
 <span class={`plogo plogo-${id} ${cls}`} role={label?'img':undefined} aria-label={label?name:undefined} aria-hidden={label?undefined:'true'} set:html={svg}/>

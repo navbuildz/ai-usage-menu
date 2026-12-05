@@ -67,7 +67,7 @@ struct Onboarding: View {
                 Image(nsImage: DockIconRenderer.image(for: DockSnapshot(indicator: .value(72, "provider-claude-code"), thresholds: Thresholds(), session: 72, weekly: 41), size: 160))
                     .resizable().frame(width: 84, height: 84).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("See your Claude Code and Codex limits in the menu bar and Dock, with the time each one resets.")
+                    Text("See your Claude Code, Codex and Antigravity limits in the menu bar and Dock, with the time each one resets.")
                         .fixedSize(horizontal: false, vertical: true)
                     Text("The ring fills green, then amber, then red as you use your plan.").font(.callout).foregroundStyle(Color("textSecondary"))
                         .fixedSize(horizontal: false, vertical: true)

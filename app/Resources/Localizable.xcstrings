@@ -168,6 +168,9 @@
     "Later" : {
 
     },
+    "Left" : {
+
+    },
     "Limit reached" : {
 
     },
@@ -243,7 +246,7 @@
     "See what's new" : {
 
     },
-    "See your Claude Code and Codex limits in the menu bar and Dock, with the time each one resets." : {
+    "See your Claude Code, Codex and Antigravity limits in the menu bar and Dock, with the time each one resets." : {
 
     },
     "Show less" : {
@@ -253,6 +256,9 @@
 
     },
     "Show top MCP servers, skills and subagents" : {
+
+    },
+    "Show usage as" : {
 
     },
     "Source code" : {
@@ -306,6 +312,9 @@
     "Use different alert levels" : {
 
     },
+    "Used" : {
+
+    },
     "Version %@ is available" : {
 
     },
@@ -325,6 +334,9 @@
 
     },
     "You're up to date. Here's what changed." : {
+
+    },
+    "left" : {
 
     }
   },

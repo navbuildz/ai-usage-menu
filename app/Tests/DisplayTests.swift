@@ -244,7 +244,7 @@ final class DisplayTests: XCTestCase {
         window.close()
         prefs.options.placement = .both
         prefs.options.separateItems = true
-        XCTAssertEqual(delegate.statusItemCount, 2)
+        XCTAssertEqual(delegate.statusItemCount, max(1, delegate.store.displayProviders.count), "one item per provider found on this Mac")
         prefs.options.placement.showsDock = false
         prefs.options.placement.showsMenu = false
         XCTAssertEqual(prefs.options.placement, .hidden)
