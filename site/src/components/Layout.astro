@@ -16,7 +16,7 @@ const canonical=base+(notFound?'/404':pathFor(id));
 const og=base+'/art/og-'+id+'.jpg';
 const cols=[
   ['Product',[[dmgUrl,'Download for Mac'],['/download','Requirements and install'],['/privacy','Privacy & Legal'],['/open-source','Open source'],['/compare','Compare trackers']]],
-  ['Guides',[['/claude-usage-limits','Claude usage limits'],['/claude-weekly-limits','Claude weekly limits'],['/claude-code-limits','Claude Code limits'],['/claude-guest-pass','Claude guest pass'],['/claude-code-usage','Claude Code usage'],['/codex-usage','Codex usage'],['/codex-5-hour-limit','Codex 5-hour limit']]],
+  ['Guides',[['/claude-usage-limits','Claude usage limits'],['/claude-weekly-limits','Claude weekly limits'],['/claude-code-limits','Claude Code limits'],['/claude-guest-pass','Claude guest pass'],['/claude-code-usage','Claude Code usage'],['/codex-usage','Codex usage'],['/codex-5-hour-limit','Codex 5-hour limit'],['/codex-usage-dashboard','Codex usage dashboard'],['/antigravity-usage-limits','Antigravity usage limits'],['/antigravity-cli','Antigravity CLI'],['/antigravity-pricing','Antigravity pricing'],['/claude-pro-limits','Claude Pro limits'],['/claude-code-vs-codex-vs-antigravity','Claude Code vs Codex vs Antigravity']]],
   ['Project',[[repo,'Read the code on GitHub'],['/open-source','Open source'],['/open-source#changelog','Changelog'],['/privacy#legal-notices','MIT license']]],
 ];
 ---
@@ -38,7 +38,7 @@ const cols=[
 <main id="content"><div class="wrap">{id!=='home' && <nav class="crumb" aria-label="Breadcrumb"><a href="/">AI Usage Menu</a><Icon name="caret-down" class="crumb-sep"/><span>{notFound?'Page not found':labels[id]}</span></nav>}<slot/></div></main>
 <footer class="site">
   <div class="wrap foot-cols">
-    <div class="foot-id"><a href="/" class="brand"><img class="on-dark" src={darkLogo} width="186" height="40" alt="AI Usage Menu"/><img class="on-light" src={lightLogo} width="186" height="40" alt="AI Usage Menu"/></a><p>Your Claude Code and Codex limits in the menu bar and Dock. Free, open source, and nothing to paste.</p><a class="arrow-link" href="https://typefire.app">From the makers of TypeFire<Icon name="arrow-up-right"/></a></div>
+    <div class="foot-id"><a href="/" class="brand"><img class="on-dark" src={darkLogo} width="186" height="40" alt="AI Usage Menu"/><img class="on-light" src={lightLogo} width="186" height="40" alt="AI Usage Menu"/></a><p>Your Claude Code, Codex and Antigravity limits in the menu bar and Dock. Free, open source, and nothing to paste.</p><a class="arrow-link" href="https://typefire.app">From the makers of TypeFire<Icon name="arrow-up-right"/></a></div>
     {cols.map(([h,links])=><nav aria-label={h}><h2>{h}</h2><ul>{links.map(([href,label])=><li><a href={href}>{label}</a></li>)}</ul></nav>)}
     <nav aria-label="Feedback"><h2>Feedback</h2><ul><li><a href="https://github.com/navbuildz/ai-usage-menu/issues/new?template=bug.yml">Report a bug</a></li><li><a href="https://github.com/navbuildz/ai-usage-menu/issues/new?template=feature.yml">Request a feature</a></li><li><a href="https://github.com/navbuildz/ai-usage-menu/discussions">Ask a question</a></li><li><a href="https://github.com/navbuildz/ai-usage-menu">GitHub</a></li></ul></nav>
   </div>

@@ -172,8 +172,8 @@ html[data-theme=dark] .app-panel{--p-bg:#171a30;--p-card:#1e2239;--p-line:#2c305
 .ap-head small{display:block;color:var(--p-muted);font-size:11.5px}
 .ap-tools{margin-left:auto;display:flex;gap:4px;color:var(--p-muted)}
 .ap-tools .ic{width:26px;height:26px;padding:5px;border-radius:7px}
-.ap-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 14px 12px;padding:4px;border-radius:12px;background:var(--p-card);border:1px solid var(--p-line)}
-.ap-tabs button,.ap-tabs .tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;border:0;border-radius:9px;background:none;color:var(--p-muted);font:600 13.5px/1 'Inter Variable',sans-serif;cursor:pointer;transition:background-color .25s var(--ease),color .25s var(--ease),box-shadow .25s var(--ease)}
+.ap-tabs{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:4px;margin:2px 14px 12px;padding:4px;border-radius:12px;background:var(--p-card);border:1px solid var(--p-line)}
+.ap-tabs button,.ap-tabs .tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:9px;white-space:nowrap;background:none;color:var(--p-muted);font:600 13.5px/1 'Inter Variable',sans-serif;cursor:pointer;transition:background-color .25s var(--ease),color .25s var(--ease),box-shadow .25s var(--ease)}
 .ap-tabs svg{width:16px;height:16px}.ap-tabs span>span{display:grid}
 .ap-tabs button[aria-selected=true],.ap-tabs .tab.on{background:var(--violet);color:#fff;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--violet) 80%,transparent)}
 .ap-tabs button:not([aria-selected=true]):hover{color:var(--p-ink)}
@@ -917,3 +917,7 @@ figure.dataflow{margin:0 auto}
 .pl{display:grid;gap:2px}
 .pl b{font-weight:620;color:var(--ink)}
 .pl small{font-size:.8rem;color:var(--muted)}
+/* Six header links (Antigravity added 2026-12-05): labels never wrap; between the mobile cutoff and 1180px
+   the icons go and the padding tightens so the row still fits beside the logo and the download button. */
+.desktop-links a{white-space:nowrap}
+@media (max-width:1180px){.desktop-links a{padding:8px 9px}.desktop-links a .ic,.desktop-links a .plogo{display:none}}

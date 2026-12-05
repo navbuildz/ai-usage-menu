@@ -1,6 +1,6 @@
 # Third-party notices
 
-AI Usage Menu is MIT licensed (see LICENSE). It ships with the following third-party software. The website (site/) also uses Phosphor Icons and Lobe Icons.
+AI Usage Menu is MIT licensed (see LICENSE). It ships with the following third-party software. The app's provider marks (Claude, OpenAI and Antigravity) and the website's come from Lobe Icons (https://github.com/lobehub/lobe-icons, MIT); the website (site/) also uses Phosphor Icons. The marks belong to Anthropic, OpenAI and Google and are shown only to name the tools AI Usage Menu works with.
 
 ## Sparkle
 

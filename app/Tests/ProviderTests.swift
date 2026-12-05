@@ -107,6 +107,30 @@ final class ProviderTests: XCTestCase {
         XCTAssertEqual(merged.state, .limitReached("session"))
     }
 
+    /// Antigravity's own /usage answer (agy 1.5.24, 2026-12-05): two groups, each a 5-hour and a weekly
+    /// window as fraction LEFT; a 1970 reset time means the window has not started.
+    func testAntigravityUsage() throws {
+        let text = try fixture("antigravity-usage", "json")
+        let s = AntigravityParser.parse(text, now: Date(timeIntervalSince1970: 1796500000))
+        XCTAssertEqual(s.state, .ready)
+        XCTAssertEqual(s.limits.map(\.label), ["Gemini models · Weekly", "Gemini models · 5-hour", "Claude and GPT models · Weekly", "Claude and GPT models · 5-hour"])
+        XCTAssertEqual(s.limits[0].usedPercent ?? 0, 51.06, accuracy: 0.01)
+        XCTAssertEqual(s.limits[1].usedPercent ?? 0, 10, accuracy: 0.001)
+        XCTAssertEqual(s.limits[0].windowMinutes, 10080)
+        XCTAssertEqual(s.limits[1].windowMinutes, 300)
+        XCTAssertEqual(s.limits[0].resetsAt, ISO8601DateFormatter().date(from: "2026-12-11T16:44:07Z"))
+        XCTAssertNil(s.limits[2].resetsAt, "a window that has not started has no reset time")
+        XCTAssertEqual(s.limits[3].usedPercent, 0)
+        XCTAssertTrue(WindowChoice.session.includes(s.limits[1]))
+        XCTAssertTrue(WindowChoice.weekly.includes(s.limits[0]))
+        // Text before the JSON (a shell banner) is skipped; sign-in and unknown answers get their own states.
+        XCTAssertEqual(AntigravityParser.parse("Welcome\n" + text).limits.count, 4)
+        XCTAssertEqual(AntigravityParser.parse("Please sign in to Antigravity to continue").state, .signedOut)
+        XCTAssertEqual(AntigravityParser.parse(#"{"status":"ERROR","response":"You are not authenticated. Run agy to log in."}"#).state, .signedOut)
+        XCTAssertEqual(AntigravityParser.parse("something new").state, .unknownFormat)
+        XCTAssertEqual(AntigravityParser.parse(#"{"status":"SUCCESS","command":{"name":"usage","data":{"groups":[]}}}"#).state, .unknownFormat)
+    }
+
     func testCodexWindowsAndNulls() throws {
         let text = try fixture("rate-limits","jsonl")
         let s = try XCTUnwrap(CodexParser.parse(Data(text.utf8)))
@@ -197,9 +221,9 @@ final class ProviderTests: XCTestCase {
 
     func testLiveProviders() async throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["AI_USAGE_MENU_LIVE"] == "1")
-        for provider: any Provider in [ClaudeCodeProvider(),CodexProvider()] {
+        for provider: any Provider in [ClaudeCodeProvider(),CodexProvider(),AntigravityProvider()] {
             let snapshot = await provider.read()
-            if provider.id == "codex" { print("Codex read state: \(snapshot.state) \(snapshot.limits.map { "\($0.label) \($0.usedPercent ?? -1)" })") }
+            if provider.id != "claude" { print("\(provider.displayName) read state: \(snapshot.state) \(snapshot.limits.map { "\($0.label) \($0.usedPercent ?? -1)" })") }
             XCTAssertFalse(snapshot.limits.isEmpty,"\(provider.displayName) returned no windows")
             print("\(provider.displayName): \(snapshot.limits.count) parsed windows")
         }

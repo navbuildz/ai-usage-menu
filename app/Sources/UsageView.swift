@@ -170,16 +170,22 @@ struct UsageView: View {
     // MARK: Provider tabs
 
     private func tabs(_ now: Date) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             ForEach(store.enabled, id: \.id) { item in
                 let selected = item.id == provider?.id
                 Button { navigation.select(item.id) } label: {
-                    HStack(spacing: 6) {
+                    // Three tabs share the width: names stay on one line and shrink a little before wrapping.
+                    HStack(spacing: store.enabled.count > 2 ? 4 : 6) {
                         KitIcon(name: item.glyph)
-                        Text(item.displayName).fontWeight(.semibold)
+                        // The tab says "Claude" (Nav, 2026-12-05); cards keep "Claude Code", the tool you install and sign in to.
+                        Text(item.id == "claude" ? "Claude" : item.displayName).fontWeight(.semibold).lineLimit(1)
                         Circle().fill(statusColor(for: item.id, now)).frame(width: 6, height: 6)
                             .accessibilityLabel(statusLabel(for: item.id, now))
                     }
+                    // Room on both sides of the mark and the dot inside the violet pill (Nav, 2026-12-05). Each
+                    // tab keeps its full name; leftover width is shared, so tabs differ a little in width.
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.horizontal, 10)
                     .frame(maxWidth: .infinity).padding(.vertical, 7)
                     .foregroundStyle(selected ? Color.white : Color("text"))
                     .background(selected ? Color("violet") : Color.clear, in: RoundedRectangle(cornerRadius: 9))

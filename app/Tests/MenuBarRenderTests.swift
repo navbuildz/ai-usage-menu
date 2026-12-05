@@ -20,6 +20,13 @@ final class MenuBarRenderTests: XCTestCase {
             XCTAssertNotNil(double.image)
             XCTAssertEqual(double.usageDescription, "5-hour 72%, weekly 41%")
             guard record else { continue }
+            // One item per provider: each shows its own mark beside its two numbers.
+            for (glyph, session, weekly) in [("provider-claude-code", 87.0, 98.0), ("provider-codex", 100.0, 69.0), ("provider-antigravity", 98.0, 48.0)] {
+                struct Named: Provider { let id = "p"; let displayName = "P"; let glyph: String; func isAvailable() async -> Bool { true }; func read() async -> ProviderSnapshot { .init(asOf: .now, state: .ready) } }
+                let item = DockSnapshot(indicator: .value(session, glyph), thresholds: Thresholds(), session: session, weekly: weekly)
+                let visual = MenuItemVisual(value: item.indicator, pair: item, provider: Named(glyph: glyph), options: options, appearance: appearance)
+                try strip(visual, dark: dark).write(to: folder.appendingPathComponent("menubar-\(glyph)-\(dark ? "dark" : "light").png"))
+            }
             for (name, visual) in [("single", single), ("two", double)] {
                 let png = try strip(visual, dark: dark)
                 try png.write(to: folder.appendingPathComponent("menubar-\(name)-\(dark ? "dark" : "light").png"))

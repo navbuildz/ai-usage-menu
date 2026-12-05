@@ -1,9 +1,9 @@
 {
   "home": {
     "title": "Claude Usage Tracker for Mac, Free | AI Usage Menu",
-    "shareTitle": "Claude and Codex limits in your Mac menu bar, free",
-    "meta": "A free Claude usage tracker for Mac shows Claude Code and Codex plan limits in your menu bar and Dock. See what fills each usage window and when it resets.",
-    "h1": "Your Claude Code and Codex limits, in your menu bar and your Dock.",
+    "shareTitle": "Claude, Codex and Antigravity limits in your menu bar",
+    "meta": "A free Claude usage tracker for Mac shows Claude Code, Codex and Antigravity limits in your menu bar and Dock. See what fills each window and when it resets.",
+    "h1": "Your Claude Code, Codex and Antigravity limits, in your menu bar and your Dock.",
     "answer": "See your session and weekly limits, when each resets, and what's using them up. Free, open source, and nothing to paste.",
     "primary": "claude usage tracker",
     "faqs": [
@@ -17,7 +17,7 @@
       ],
       [
         "Do I need to sign in?",
-        "No new sign-in. AI Usage Menu uses the Claude Code and Codex sign-ins already on your Mac, and it never uses their login tokens, cookies or API keys."
+        "No new sign-in. AI Usage Menu uses the Claude Code, Codex and Antigravity sign-ins already on your Mac, and it never uses their login tokens, cookies or API keys."
       ],
       [
         "Is AI Usage Menu free?",
@@ -52,8 +52,8 @@
         "The Claude usage bar can display two numbers for the same provider. The top value is session usage and the bottom value is weekly usage, for all models or, if your plan has one, a single model's weekly limit such as Fable. The popup puts the window names and reset times next to those figures."
       ],
       [
-        "Can I see Claude and Codex usage at the same time?",
-        "Choose one menu bar item per provider to keep Claude and Codex usage visible together. The percentages belong to separate accounts. Open each item to see which window is closest to its limit."
+        "Can I see Claude, Codex and Antigravity usage at the same time?",
+        "Yes. Each has its own tab in the window, and you can show one menu bar item per provider. AI Usage Menu reads Antigravity's quota with agy's own /usage command."
       ]
     ],
     "steps": [
@@ -75,8 +75,8 @@
         "Read two windows in one ring. The short upper arc follows the session and the longer lower arc follows the week. Choose one or two numbers in Settings. The Claude usage limits guide explains what happens to each arc after a reset."
       ],
       [
-        "Claude Code and Codex, side by side",
-        "Switch provider tabs to see their respective limits, plan details and reset times. The menu bar can show one item per provider."
+        "Claude Code, Codex and Antigravity, side by side",
+        "Switch provider tabs to see each tool's limits, plan details and reset times. Antigravity shows both of its model groups, Gemini models and Claude and GPT models. The menu bar can show one item per provider."
       ],
       [
         "Free, and open source",
@@ -319,7 +319,7 @@
       ],
       [
         "Limit reached? What to do now",
-        "An exhausted Codex usage limit calls for checking the affected window and its reset time. First confirm the Codex tab is selected. Next open its dated reading, find the row nearest 100%, and check whether it describes the session or week. If the provider reports a limit-reached event without a numeric breakdown, keep that distinction when reading the alert. After the stated reset, check again for new activity before assuming the allowance is current. Claude Code usage belongs to a separate subscription; its Claude usage limits do not refresh when Codex resets."
+        "An exhausted Codex usage limit calls for checking the affected window and its reset time. First confirm the Codex tab is selected. Next open its dated reading, find the row nearest 100%, and check whether it describes the session or week. If the provider reports a limit-reached event without a numeric breakdown, keep that distinction when reading the alert. After the stated reset, check again for new activity before assuming the allowance is current. Claude Code usage belongs to a separate subscription; its Claude usage limits do not refresh when Codex resets. On Plus and Pro you can also buy credits to keep working."
       ]
     ],
     "sources": [
@@ -407,7 +407,7 @@
       ],
       [
         "Pro, Max and Team",
-        "Pro includes subscription usage, and Anthropic describes Max as offering more usage than Pro. Verified Ultra accounts have no five-hour limit. Use the limits your own account shows."
+        "Max gives five times Pro's usage, Ultra ten times Pro's week, and Team is priced per seat. Verified Ultra accounts have no five-hour limit. Claude Pro limits compares them."
       ],
       [
         "Why you hit the limit faster than expected",
@@ -419,15 +419,15 @@
       ],
       [
         "Guides for each limit",
-        "This page covers how the limits fit together. For one limit in depth, read the guides on Claude weekly limits, Claude Code limits, the Claude 7 day pass and the Codex 5 hour limit."
+        "This page covers how the limits fit together. For one limit in depth, read the guides on Claude weekly limits, Claude Code limits, Claude Pro limits, the Claude 7 day pass, the Codex 5 hour limit and Antigravity usage limits."
       ],
       [
         "What do Claude usage limits tell me before I start?",
         "Claude usage limits show the share of an account allowance used during a particular window. They answer a different question from how much of a single conversation's context is full. The account limit describes capacity for work over time. The conversation length limit concerns what can fit in the current conversation. A fresh conversation may help with length or with irrelevant context carried into a new task. It does not reset the account's usage windows. Before starting a large change, look for the row with the least room remaining and note when that row resets. That gives you a concrete decision time without guessing how many requests a project might take."
       ],
       [
-        "How the Claude 5 hour limit changes your afternoon",
-        "The Claude 5 hour limit resets on the session schedule shown by the provider. Imagine that at 12:10 PM on Monday the session says 88% used, with a 2:00 PM reset. That leaves 12% in the reported window and one hour and 50 minutes on its clock. A teammate may have a different timestamp. Even on the same plan, another account's timestamp does not tell you when yours will reset. If you pause work, time can pass while the percentage stays the same. A percentage is a measure of usage and a countdown is a measure of time. Neither one can substitute for the other. The Codex 5 hour limit uses a different provider reading, so check its own time when switching tools."
+        "What is the Claude session limit?",
+        "The Claude session limit is the five-hour window, and it resets five hours after the first message of the session. The Claude 5 hour limit resets on the session schedule shown by the provider. Imagine that at 12:10 PM on Monday the session says 88% used, with a 2:00 PM reset. That leaves 12% in the reported window and one hour and 50 minutes on its clock. A teammate may have a different timestamp. Even on the same plan, another account's timestamp does not tell you when yours will reset. If you pause work, time can pass while the percentage stays the same. A percentage is a measure of usage and a countdown is a measure of time. Neither one can substitute for the other. The Codex 5 hour limit uses a different provider reading, so check its own time when switching tools."
       ],
       [
         "How the Claude weekly limit reset time changes the week",
@@ -484,7 +484,9 @@
       "claude pro usage limits",
       "claude team usage limits",
       "why do i hit claude limits so fast",
-      "how to make claude usage last longer"
+      "how to make claude usage last longer",
+      "claude session limit",
+      "claude usage reset"
     ]
   },
   "claude-weekly-limits": {
@@ -848,6 +850,641 @@
       "chatgpt plus codex 5 hour limit"
     ]
   },
+  "antigravity-usage-limits": {
+    "title": "Antigravity Usage Limits: 5-Hour, Weekly and Quota",
+    "meta": "Antigravity gives each model group a five-hour and a weekly limit. See how the quota resets, what each Google AI plan includes and how to check what is left.",
+    "h1": "Antigravity usage limits, explained",
+    "answer": "Google Antigravity splits your quota into two model groups: Gemini models, and Claude and GPT models. Each group has its own five-hour limit and weekly limit. On a paid Google AI Pro plan the five-hour quota refreshes until you reach the weekly limit. Check what is left with /usage in the Antigravity CLI.",
+    "primary": "antigravity usage limits",
+    "faqs": [
+      [
+        "What are the Antigravity usage limits?",
+        "Every model group has a five-hour limit and a weekly limit. Google's docs say the models in a group share both. The two groups are Gemini models, and Claude and GPT models."
+      ],
+      [
+        "When does my Antigravity quota reset?",
+        "On paid Pro and on Ultra the quota refreshes every five hours, until the weekly limit is reached. The weekly limit resets on its own clock. /usage shows the reset time for each line."
+      ],
+      [
+        "Why am I locked out for days instead of five hours?",
+        "The five-hour refresh only helps while you have weekly quota left. Once a group's weekly limit is used up, you wait for the weekly reset or turn on AI credits."
+      ],
+      [
+        "Do Claude and GPT models use my Gemini quota?",
+        "No. They are a separate group with their own five-hour and weekly limits, so running out on one group leaves the other untouched."
+      ],
+      [
+        "Can I keep working when I hit the limit?",
+        "Yes, with AI credits. The AI Credit Overages setting decides: Never waits for your quota to refresh, Always spends credits you have bought."
+      ],
+      [
+        "Does a Google Workspace account get higher limits?",
+        "No. Google's plans page says Workspace accounts do not include Antigravity plans or higher rate limits."
+      ]
+    ],
+    "steps": [
+      "Run agy and type /usage to open the Models & Quota panel.",
+      "Read both model groups: each shows a five-hour line and a weekly line with its reset time.",
+      "Install AI Usage Menu to keep both groups in your menu bar and Dock."
+    ],
+    "sections": [
+      [
+        "Two model groups",
+        "Gemini models share one quota. Claude and GPT models share another."
+      ],
+      [
+        "Two windows per group",
+        "Each group has a five-hour limit and a weekly limit, tracked separately."
+      ],
+      [
+        "Your plan sets the size",
+        "Free and Plus get a weekly quota. Pro and Ultra add a five-hour refresh."
+      ],
+      [
+        "Credits when you run out",
+        "AI credits let you keep working after your quota runs out."
+      ],
+      [
+        "How each plan's quota works",
+        "Google's plans page describes the quota by plan. Free and Google AI Plus accounts get a weekly quota and a weekly rate limit. A paid Google AI Pro plan gets quota that refreshes every five hours until the weekly limit is reached, plus a higher weekly limit. Google AI Ultra gets the most generous quota, refreshed every five hours, and the highest weekly limits. Google's own plan comparison lists Antigravity agent requests as limited on Plus, expanded on Pro, higher on Ultra 5x and highest on Ultra 20x."
+      ],
+      [
+        "What uses up your quota",
+        "Google's plans page says rate limits track the amount of work the agent does. The note that agy's own /usage command prints goes further: quota is used in proportion to the cost of the tokens, so short tasks and cheaper models make it last longer. The same note says the five-hour limit spreads demand across all users, while your weekly limit is tied to your plan."
+      ],
+      [
+        "Why a five-hour wait can turn into days",
+        "Forum threads are full of users who expected a five-hour reset and got a lockout lasting days. The plans page explains why: on Pro, the five-hour quota refreshes only until the weekly limit is reached. Spend the week's quota early and the five-hour refresh stops helping, so you wait for the weekly reset. Check the weekly line before a long session, not just the five-hour one."
+      ],
+      [
+        "How to check your Antigravity quota",
+        "In the Antigravity CLI, type /usage (or its alias /quota). It opens a Models & Quota panel with the remaining quota for each model group and refreshes it when it opens. The Antigravity CLI page covers installing agy and reading the same numbers from a script. AI Usage Menu runs that same command for you and keeps the result in your Mac menu bar and Dock."
+      ],
+      [
+        "Which models are in each group",
+        "Google's models page lists Gemini 4 Hydrogen on every plan, and as the default for Free, Plus and the Pro trial. Gemini 4 Neon and Gemini 4 Carbon need paid Pro, Ultra or Enterprise. Claude Sonnet 5.5 and Claude Opus 5.5, both with thinking, need paid Pro (not the trial), Ultra or Enterprise. If your plan does not include the Claude and GPT group, its lines stay unused."
+      ]
+    ],
+    "sources": [
+      [
+        "Google Antigravity: Plans",
+        "https://antigravity.google/docs/plans/"
+      ],
+      [
+        "Google Antigravity CLI: /usage",
+        "https://antigravity.google/docs/cli/commands/usage/"
+      ],
+      [
+        "Google Antigravity: Models",
+        "https://antigravity.google/docs/models/"
+      ],
+      [
+        "Google Antigravity CLI: AI credits",
+        "https://antigravity.google/docs/cli/credits/"
+      ],
+      [
+        "Google One: Google AI plans",
+        "https://one.google.com/about/google-ai-plans/"
+      ]
+    ],
+    "keywords": [
+      "antigravity usage limits",
+      "antigravity limits",
+      "antigravity usage limit",
+      "antigravity quota",
+      "antigravity rate limit",
+      "antigravity quota reset",
+      "antigravity weekly limit",
+      "antigravity 5 hour limit",
+      "antigravity usage"
+    ]
+  },
+  "antigravity-cli": {
+    "title": "Antigravity CLI: Install agy and Check Your Quota",
+    "meta": "Install the Antigravity CLI on your Mac with one command, sign in with Google and check your quota with /usage. Plus the fix for agy: command not found.",
+    "h1": "The Antigravity CLI (agy), explained",
+    "answer": "The Antigravity CLI is agy, the terminal agent for Google Antigravity. On a Mac, install it with curl -fsSL https://antigravity.google/cli/install.sh | bash, which puts agy in ~/.local/bin. Run agy to sign in with your Google account, then type /usage to see how much quota each model group has left.",
+    "primary": "antigravity cli",
+    "faqs": [
+      [
+        "How do I install the Antigravity CLI on a Mac?",
+        "Run curl -fsSL https://antigravity.google/cli/install.sh | bash in Terminal. It downloads agy into ~/.local/bin. Run agy --version to check it worked."
+      ],
+      [
+        "How do I sign in?",
+        "Run agy and choose Google sign-in for a personal Google account. Antigravity keeps the credentials in your Mac's keychain. Type /logout to sign out."
+      ],
+      [
+        "How do I check my quota from the CLI?",
+        "Type /usage, or its alias /quota. It shows the remaining quota for each model group."
+      ],
+      [
+        "Why does Terminal say agy: command not found?",
+        "~/.local/bin is not on your PATH yet. Add export PATH=\"$HOME/.local/bin:$PATH\" to ~/.zshrc, then open a new Terminal window."
+      ],
+      [
+        "Is the CLI the same as the Antigravity app?",
+        "No. The desktop app is a separate download for macOS 13 or later. Both use the same Google account and the same quota."
+      ],
+      [
+        "Does checking my quota use any of it?",
+        "No prompt goes to a model. In our tests with agy 1.5, the /usage answer reported zero tokens used."
+      ]
+    ],
+    "steps": [
+      "Run curl -fsSL https://antigravity.google/cli/install.sh | bash in Terminal.",
+      "Run agy and sign in with your Google account.",
+      "Type /usage to see the quota left in each model group."
+    ],
+    "sections": [
+      [
+        "One command to install",
+        "The install script puts agy in ~/.local/bin on macOS and Linux."
+      ],
+      [
+        "Sign in with Google",
+        "Run agy, sign in, and Antigravity stores the credentials in your keychain."
+      ],
+      [
+        "/usage shows your quota",
+        "Type /usage, or /quota, for the Models & Quota panel."
+      ],
+      [
+        "Scripts can read it too",
+        "Print mode with JSON output gives scripts the same quota numbers."
+      ],
+      [
+        "Install agy on a Mac",
+        "Open Terminal and run curl -fsSL https://antigravity.google/cli/install.sh | bash. Google's getting-started page says the script installs the agy binary into ~/.local/bin, and agy --version confirms it worked. The Antigravity desktop app is a separate download for macOS 13 or later. You can use the app, the CLI or both, and they draw on the same quota."
+      ],
+      [
+        "Fix agy: command not found",
+        "If agy --version fails right after the install, the binary is there but your shell is not looking in ~/.local/bin. Add export PATH=\"$HOME/.local/bin:$PATH\" to ~/.zshrc, open a new Terminal window and try again. Some tools ship their own wrapper script named agy that calls the real one; running ~/.local/bin/agy --version shows which version is really installed."
+      ],
+      [
+        "Check your quota from the terminal",
+        "Inside agy, /usage opens the Models & Quota panel and refreshes it. It lists two model groups, Gemini models and Claude and GPT models, and each has a five-hour line and a weekly line with its reset time. A reset time far in the past, such as 1969 or 1970, means that window has not started yet. Antigravity usage limits explains how the windows work together."
+      ],
+      [
+        "Read your quota from a script",
+        "Google documents a print mode: agy -p with a prompt and --output-format json returns one JSON envelope. In our tests with agy 1.5, running agy -p /usage --output-format json also returned each group's buckets, with the fraction left and an ISO reset time, and reported zero tokens used. That quota detail is not in Google's docs yet, so treat it as subject to change. AI Usage Menu reads exactly this answer to fill its Antigravity tab."
+      ],
+      [
+        "Credits from the terminal",
+        "Type /credits to see your AI credit balance, with links to buy more or upgrade. The status line can show the balance too. Credits only come into play when your plan's quota runs out and the overages setting allows them."
+      ]
+    ],
+    "sources": [
+      [
+        "Google Antigravity: Getting started",
+        "https://antigravity.google/docs/getting-started/"
+      ],
+      [
+        "Google Antigravity: Install and sign in",
+        "https://antigravity.google/docs/install/?tab=cli"
+      ],
+      [
+        "Google Antigravity CLI: /usage",
+        "https://antigravity.google/docs/cli/commands/usage/"
+      ],
+      [
+        "Google Antigravity CLI: Headless mode",
+        "https://antigravity.google/docs/cli/headless/"
+      ],
+      [
+        "Google Antigravity CLI: AI credits",
+        "https://antigravity.google/docs/cli/credits/"
+      ]
+    ],
+    "keywords": [
+      "antigravity cli",
+      "antigravity cli install",
+      "agy cli",
+      "install antigravity cli",
+      "agy command not found",
+      "agy usage"
+    ]
+  },
+  "codex-usage-dashboard": {
+    "title": "Codex Dashboard: Where to Check Usage and Limits",
+    "meta": "Find your Codex usage dashboard in ChatGPT settings, learn what the five-hour and weekly numbers mean, and check them with /status or from your menu bar.",
+    "h1": "The Codex usage dashboard, explained",
+    "answer": "Your Codex usage dashboard is at chatgpt.com/codex/settings/usage, under Codex in ChatGPT settings. OpenAI's pricing FAQ points there for your current usage limits. In the Codex CLI, /status shows the limits you have left. The OpenAI Platform usage page is a different thing: it tracks API billing, not your ChatGPT plan.",
+    "primary": "codex usage dashboard",
+    "faqs": [
+      [
+        "Where is the Codex usage dashboard?",
+        "At chatgpt.com/codex/settings/usage. OpenAI's pricing page links it as the place to see your current usage limits."
+      ],
+      [
+        "Does the OpenAI Platform usage page show Codex?",
+        "Not for a ChatGPT plan. OpenAI says sessions on an API key use separate API pricing, not your ChatGPT allowance, so the Platform page shows API spend only."
+      ],
+      [
+        "How do I check Codex usage from the terminal?",
+        "Run /status in an active Codex CLI session. OpenAI's pricing FAQ says it shows your remaining limits."
+      ],
+      [
+        "Do ChatGPT and Codex share limits?",
+        "Yes. OpenAI says Codex and ChatGPT share pricing, credits and usage limits."
+      ],
+      [
+        "What can I do when the dashboard says I'm out?",
+        "Wait for the window to reset, or buy credits. Plus and Pro users can buy more credits without upgrading their plan."
+      ],
+      [
+        "Does ChatGPT Pro show a five-hour limit?",
+        "OpenAI says Pro plans currently have no five-hour limit, so Pro users mostly watch the weekly side."
+      ],
+      [
+        "Why don't the dashboard and /status match?",
+        "They are two views of the same allowance, read at different times. Usage on another device, or a task that finished a minute ago, can move one before the other. Refresh the page or run /status again a moment later and they line up."
+      ]
+    ],
+    "steps": [
+      "Open chatgpt.com/codex/settings/usage while signed in to ChatGPT.",
+      "In the Codex CLI, run /status to see your remaining limits.",
+      "Install AI Usage Menu to keep both Codex windows in your menu bar and Dock."
+    ],
+    "sections": [
+      [
+        "It lives in ChatGPT settings",
+        "Open chatgpt.com/codex/settings/usage for your Codex limits."
+      ],
+      [
+        "/status in the terminal",
+        "Run /status in the Codex CLI for the same limits."
+      ],
+      [
+        "API usage lives elsewhere",
+        "The OpenAI Platform page tracks API billing, not your plan."
+      ],
+      [
+        "One allowance with ChatGPT",
+        "Codex and ChatGPT share credits and usage limits."
+      ],
+      [
+        "What the numbers mean",
+        "Plus and Business plans have a usage window that resets every five hours, and OpenAI says weekly limits may also apply. OpenAI's message counts for each window are estimates, not fixed quotas, because a big task uses more than a small one. Pro plans currently have no five-hour limit. The Codex 5-hour limit guide shows how the two windows interact."
+      ],
+      [
+        "Read it before a long task",
+        "Check both numbers before you start something big. A nearly full five-hour window with plenty of week left only means a short wait. A nearly full week is the one to plan around, because only the weekly reset brings it back. If both are low, finish the current task and start the next one after a reset."
+      ],
+      [
+        "When the dashboard says you're out",
+        "You have two choices: wait for the window that is full to reset, or keep going on credits. Plus and Pro users can buy more credits without upgrading. OpenAI says a typical Codex task with GPT-6.2 Sol may use 2 to 15 credits, and credit prices depend on your plan. Business, Edu and Enterprise workspaces can buy workspace credits."
+      ],
+      [
+        "Codex plans at a glance",
+        "OpenAI's pricing page lists Codex in ChatGPT Free ($0), Go ($8 a month), Plus ($20 a month), Pro (from $100 a month), Business ($20 per user a month billed annually, $25 billed monthly), and Edu and Enterprise (contact sales). Each plan sets the size of your windows. An API key is billed at API rates instead."
+      ],
+      [
+        "Keep it in your menu bar",
+        "The dashboard and /status both mean stopping to look. AI Usage Menu reads the limits Codex records on your Mac after each session and shows the five-hour window and the week in your menu bar and Dock, with reset times and a pace line."
+      ]
+    ],
+    "sources": [
+      [
+        "OpenAI: Codex pricing and usage limits",
+        "https://learn.chatgpt.com/docs/pricing"
+      ],
+      [
+        "OpenAI: Codex CLI",
+        "https://learn.chatgpt.com/docs/codex/cli"
+      ]
+    ],
+    "keywords": [
+      "codex usage dashboard",
+      "codex usage page",
+      "codex settings usage",
+      "where to see codex usage",
+      "codex dashboard"
+    ]
+  },
+  "claude-code-vs-codex-vs-antigravity": {
+    "title": "Claude Code vs Codex vs Antigravity: Limits Compared",
+    "meta": "Compare Claude Code, Codex and Antigravity by plan limits: five-hour and weekly windows, prices, what happens at the limit and how to watch all three.",
+    "h1": "Claude Code vs Codex vs Antigravity: the limits, side by side",
+    "answer": "All three put their coding agents behind subscription limits with a five-hour window and a weekly cap, but the details differ. Claude Code shares one pool with claude.ai. Codex shares its limits with ChatGPT, and ChatGPT Pro has no five-hour limit. Antigravity splits its quota into two model groups, Gemini models, and Claude and GPT models.",
+    "primary": "claude code vs codex",
+    "faqs": [
+      [
+        "Which one has the most generous limits?",
+        "It depends on the plan you pay for. Claude Max gives five times Pro's usage and Claude Ultra ten times Pro's week. ChatGPT Pro has no five-hour limit for Codex. Google AI Ultra has Antigravity's highest quota."
+      ],
+      [
+        "Do any of them have no five-hour limit?",
+        "Yes. OpenAI says ChatGPT Pro currently has no five-hour limit, and Anthropic says verified Claude Ultra accounts have none."
+      ],
+      [
+        "Do they share limits with their chat apps?",
+        "Claude Code shares one pool with claude.ai and Claude Desktop. Codex shares limits with ChatGPT. Antigravity's quota is its own, split into two model groups."
+      ],
+      [
+        "Can I use more than one?",
+        "Yes. Each has its own plan and its own limits, so many people switch to another tool when one hits its limit."
+      ],
+      [
+        "How do I check each one's limits?",
+        "Claude Code: /usage. Codex: /status or chatgpt.com/codex/settings/usage. Antigravity: /usage in agy. AI Usage Menu shows all three in your menu bar."
+      ],
+      [
+        "Do API keys have these limits?",
+        "No. All three bill API or Cloud usage per token instead of by subscription windows."
+      ]
+    ],
+    "steps": [
+      "Note which plan you have for each tool.",
+      "Check each tool's five-hour and weekly numbers with its own command.",
+      "Install AI Usage Menu to watch all three in one menu bar."
+    ],
+    "sections": [
+      [
+        "Five-hour windows",
+        "All three use a five-hour window on most paid plans."
+      ],
+      [
+        "Weekly caps",
+        "All three add a weekly limit that resets on its own clock."
+      ],
+      [
+        "Shared or separate pools",
+        "Claude and Codex share with their chat apps. Antigravity splits by model group."
+      ],
+      [
+        "Entry prices",
+        "Claude Pro and ChatGPT Plus each start at $20 a month in the US."
+      ],
+      [
+        "Claude Code's limits",
+        "Claude Code on a Pro, Max, Ultra or Team plan shares one pool with claude.ai and Claude Desktop. Pro ($20 a month in the US) has a five-hour limit and a weekly limit across all models. Max ($100) gives five times Pro's usage every five hours and every week, with a separate weekly limit for Fable. Ultra ($200), formerly Max 20x, gives ten times Pro's weekly usage, and verified accounts have no five-hour limit."
+      ],
+      [
+        "Codex's limits",
+        "Codex is included in ChatGPT Free, Go, Plus, Pro, Business, Edu and Enterprise, and it shares pricing, credits and usage limits with ChatGPT. Plus ($20 a month) and Business have a window that resets every five hours, and weekly limits may also apply. Pro, from $100 a month, currently has no five-hour limit. Plus and Pro users can buy credits at the limit."
+      ],
+      [
+        "Antigravity's limits",
+        "Antigravity splits its quota into two model groups, Gemini models, and Claude and GPT models, and each group has a five-hour limit and a weekly limit. Free and Plus get a weekly quota. Paid Google AI Pro gets quota that refreshes every five hours until the weekly limit is reached, and Ultra gets the most. Antigravity usage limits covers the details."
+      ],
+      [
+        "What happens at the limit",
+        "Claude: wait for the reset, upgrade, or turn on usage credits so work continues. Codex: wait, or buy credits on Plus and Pro. Antigravity: wait, or let the AI Credit Overages setting spend credits you have bought. In every case it helps to know which window filled up, because the five-hour one comes back hours sooner than the week."
+      ],
+      [
+        "Picking one, or using several",
+        "Prices and limits change often, so compare the plan pages, not old reviews. If you use more than one tool, the windows are independent: when Claude Code's week runs low, Codex or Antigravity can carry the next task. AI Usage Menu shows all three side by side, so you can see which one has room before you start."
+      ]
+    ],
+    "sources": [
+      [
+        "Anthropic: What is the Pro plan?",
+        "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan"
+      ],
+      [
+        "Anthropic: What is the Max plan?",
+        "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
+      ],
+      [
+        "Anthropic: What is the Ultra plan?",
+        "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan"
+      ],
+      [
+        "OpenAI: Codex pricing and usage limits",
+        "https://learn.chatgpt.com/docs/pricing"
+      ],
+      [
+        "Google Antigravity: Plans",
+        "https://antigravity.google/docs/plans/"
+      ]
+    ],
+    "keywords": [
+      "claude code vs codex",
+      "codex vs claude code",
+      "antigravity vs claude code",
+      "claude code vs antigravity",
+      "codex vs antigravity"
+    ]
+  },
+  "claude-pro-limits": {
+    "title": "Claude Pro Limits: Pro vs Max vs Ultra vs Team",
+    "meta": "Claude Pro gives you a five-hour session limit and a weekly limit across models. See how Max, Ultra and Team compare, what each costs and when to upgrade.",
+    "h1": "Claude Pro limits, and how the other plans compare",
+    "answer": "Claude Pro costs $20 a month in the US and gives you a five-hour session limit plus a weekly limit across all models. Max costs $100 and gives five times Pro's usage every five hours and every week. Ultra, formerly Max 20x, costs $200 and gives ten times Pro's weekly usage, with no five-hour limit for verified accounts.",
+    "primary": "claude pro limits",
+    "faqs": [
+      [
+        "What are the Claude Pro limits?",
+        "A five-hour session limit and a weekly limit that applies across all models. Anthropic doesn't publish fixed message counts, because longer chats and bigger files use more."
+      ],
+      [
+        "How much more does Max give?",
+        "Five times Pro's usage every five hours and every week, for $100 a month. Max also has a separate weekly limit for Fable."
+      ],
+      [
+        "What happened to Max 20x?",
+        "Anthropic renamed it Ultra. It costs $200 a month and gives ten times Pro's weekly usage, and verified Ultra accounts have no five-hour limit."
+      ],
+      [
+        "How do Team limits work?",
+        "Per member, not pooled. A Standard seat gets 1.25 times Pro's session allowance and a Premium seat 6.25 times, each with a weekly limit."
+      ],
+      [
+        "Do Claude Code and claude.ai share Pro limits?",
+        "Yes. Usage in claude.ai, Claude Code and Claude Desktop all counts toward the same limits."
+      ],
+      [
+        "What happens when I hit the Pro limit?",
+        "Wait for the reset, upgrade, or turn on usage credits so your work continues instead of stopping."
+      ]
+    ],
+    "steps": [
+      "Open Settings > Usage in Claude, or run /usage in Claude Code.",
+      "Compare your weekly pace with the plan sizes on this page.",
+      "Install AI Usage Menu to see your session and week in the menu bar."
+    ],
+    "sections": [
+      [
+        "Pro: the starting point",
+        "$20 a month in the US, with a session limit and a weekly limit."
+      ],
+      [
+        "Max: five times Pro",
+        "$100 a month for five times Pro's usage, every five hours and every week."
+      ],
+      [
+        "Ultra: ten times the week",
+        "$200 a month, ten times Pro's weekly usage, no five-hour limit when verified."
+      ],
+      [
+        "Team: priced per seat",
+        "Standard and Premium seats, each with its own limits."
+      ],
+      [
+        "What counts against your limit",
+        "Anthropic says usage across claude.ai, Claude Code and Claude Desktop counts toward the same limits. A long Claude Code session in the afternoon leaves less for chat that evening. Your weekly limit resets at a time fixed for your account, and Settings > Usage shows when."
+      ],
+      [
+        "Team plans, seat by seat",
+        "Team needs 2 to 150 seats, and each member has their own limits rather than a shared pool. A Standard seat costs $25 a month, or $20 billed annually, and gives 1.25 times Pro's per-session allowance plus a weekly limit across all models. A Premium seat costs $125 a month, or $100 billed annually, and gives 6.25 times Pro's per-session allowance."
+      ],
+      [
+        "Fable on each plan",
+        "Anthropic's pricing page says Pro users pay for Fable with usage credits. Max and Ultra include a separate weekly limit for Fable, so heavy Fable work doesn't eat the all-models week."
+      ],
+      [
+        "When to move up from Pro",
+        "If you hit the weekly limit before the week is half over, more usage helps more than waiting. Max gives five times the session and the week; Ultra gives ten times the week and drops the five-hour limit for verified accounts. If you only run short now and then, usage credits keep work going without a bigger plan. Watch your pace for a week or two before you decide."
+      ],
+      [
+        "Peak hours and priority",
+        "Anthropic doesn't publish a lower limit for busy hours. Its pricing page says Max, Ultra and Team get priority access when traffic is high, which is about access, not the size of your limits."
+      ]
+    ],
+    "sources": [
+      [
+        "Anthropic: What is the Pro plan?",
+        "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan"
+      ],
+      [
+        "Anthropic: What is the Max plan?",
+        "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
+      ],
+      [
+        "Anthropic: What is the Ultra plan?",
+        "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan"
+      ],
+      [
+        "Anthropic: What is the Team plan?",
+        "https://support.claude.com/en/articles/9266767-what-is-the-team-plan"
+      ],
+      [
+        "Anthropic: Usage and length limits",
+        "https://support.claude.com/en/articles/11647753-understanding-usage-and-length-limits"
+      ],
+      [
+        "Anthropic: Claude pricing",
+        "https://www.claude.com/pricing"
+      ]
+    ],
+    "keywords": [
+      "claude pro limits",
+      "claude max limits",
+      "claude pro vs max",
+      "claude ultra limits",
+      "claude team limits"
+    ]
+  },
+  "antigravity-pricing": {
+    "title": "Antigravity Pricing: Plans, Limits and AI Credits",
+    "meta": "Antigravity comes with Google AI plans. See what Free, Plus, Pro and Ultra add to its limits and models, and how AI credits and pay as you go billing work.",
+    "h1": "Antigravity pricing, explained",
+    "answer": "Google Antigravity has a free tier, and Google AI plans raise its limits: Plus, Pro and Ultra. Google's plan comparison lists Antigravity agent requests as limited on Plus, expanded on Pro and higher on Ultra. When your quota runs out you can buy AI credits, or pay per token through Google Cloud. Workspace accounts don't include Antigravity plans.",
+    "primary": "antigravity pricing",
+    "faqs": [
+      [
+        "Is Antigravity free?",
+        "Yes, there is a free tier with a weekly quota and the Gemini 4 Hydrogen model. Paid Google AI plans add more quota and more models."
+      ],
+      [
+        "Which Google AI plan includes the most Antigravity?",
+        "Ultra. Google's plan page lists Antigravity agent requests as highest on Ultra 20x, then Ultra 5x, then Pro, then Plus."
+      ],
+      [
+        "Can I use Claude models in Antigravity?",
+        "On paid Pro (not the trial), Ultra and Enterprise. Claude Sonnet 5.5 and Claude Opus 5.5 run in their own quota group with GPT models."
+      ],
+      [
+        "What are AI credits?",
+        "Credits you buy to keep working after your quota runs out. The AI Credit Overages setting decides whether Antigravity spends them."
+      ],
+      [
+        "Is there pay as you go?",
+        "Yes. Pay as you go sends requests to your own Google Cloud project, bills per token and has no included quota."
+      ],
+      [
+        "Do Google Workspace accounts get Antigravity plans?",
+        "No. Google's plans page says Workspace accounts don't include Antigravity plans or higher rate limits."
+      ]
+    ],
+    "steps": [
+      "Check your current plan and quota with /usage in agy.",
+      "Compare the plan rows on Google's Google AI plans page.",
+      "Install AI Usage Menu to watch your quota before you decide."
+    ],
+    "sections": [
+      [
+        "Free to start",
+        "The free tier has a weekly quota and the Gemini 4 Hydrogen model."
+      ],
+      [
+        "Google AI plans raise the limits",
+        "Plus, Pro and Ultra each raise your Antigravity quota."
+      ],
+      [
+        "AI credits for overages",
+        "Buy credits to keep working when your quota runs out."
+      ],
+      [
+        "Pay as you go on Google Cloud",
+        "Bill per token in your own Cloud project, with no included quota."
+      ],
+      [
+        "What each plan includes",
+        "Google's plans page puts it this way: Free and Plus get a weekly quota and a weekly rate limit. Paid Pro gets quota refreshed every five hours until the weekly limit is reached, and a higher weekly limit. Ultra gets the most quota, refreshed every five hours, and the highest weekly limits. Paid Pro and Ultra also unlock Gemini 4 Neon and Carbon, and the Claude Sonnet 5.5 and Opus 5.5 models. Google lists current prices for each plan on its Google AI plans page."
+      ],
+      [
+        "How AI credits work",
+        "When your plan's quota runs out, the AI Credit Overages setting decides what happens: Never waits for the quota to refresh, Always spends credits you have bought. Google says credits are used at standard Gemini Enterprise consumption pricing. In the CLI, /credits shows your balance with links to buy more or upgrade, and you buy them through Google One."
+      ],
+      [
+        "Pay as you go and Enterprise",
+        "Pay as you go routes requests to Gemini Enterprise Agent Platform in your own Google Cloud project. You pay only for the tokens you use, there is no included quota, and no Gemini Enterprise license is needed. With Gemini Enterprise seats, first-party Gemini models draw from pooled seat credits of $10 a month on Standard and $15 a month on Plus."
+      ],
+      [
+        "Workspace accounts",
+        "Google's plans page says Google Workspace accounts don't include Antigravity plans or higher rate limits. If you use Antigravity at work through Workspace, the paid tiers on this page don't apply to that account."
+      ],
+      [
+        "Watch your quota before you pay",
+        "Before you upgrade, see how fast you use the quota you have. AI Usage Menu shows both Antigravity model groups in your menu bar and Dock, with reset times and a pace line, so a week of real use tells you whether a bigger plan or a few credits fits better."
+      ]
+    ],
+    "sources": [
+      [
+        "Google Antigravity: Plans",
+        "https://antigravity.google/docs/plans/"
+      ],
+      [
+        "Google One: Google AI plans",
+        "https://one.google.com/about/google-ai-plans/"
+      ],
+      [
+        "Google Antigravity: Models",
+        "https://antigravity.google/docs/models/"
+      ],
+      [
+        "Google Antigravity CLI: AI credits",
+        "https://antigravity.google/docs/cli/credits/"
+      ],
+      [
+        "Google Antigravity: Pay as you go",
+        "https://antigravity.google/docs/pay-as-you-go/"
+      ],
+      [
+        "Google Antigravity: Enterprise",
+        "https://antigravity.google/docs/enterprise/"
+      ]
+    ],
+    "keywords": [
+      "antigravity pricing",
+      "antigravity plans",
+      "antigravity free tier",
+      "antigravity credits",
+      "antigravity cost"
+    ]
+  },
   "open-source": {
     "title": "AI Usage Menu on GitHub: Open Source Swift Tracker (MIT)",
     "meta": "Explore the open source Claude usage tracker built in Swift for Mac. Read the provider code, inspect privacy tests, check its license and build it yourself.",
@@ -910,7 +1547,7 @@
     "faqs": [
       [
         "Does AI Usage Menu read my Claude token or Keychain?",
-        "No. AI Usage Menu never reads your Keychain and never uses, stores or sends a Claude or ChatGPT login token, cookie or API key. It runs Claude Code's own /usage command and reads Codex's local session log, decoding only the auth_mode value of ~/.codex/auth.json. When Claude Code looks signed out, it also runs claude auth status and reads only whether you are signed in and how."
+        "No. AI Usage Menu never reads your Keychain and never uses, stores or sends a Claude or ChatGPT login token, cookie or API key. It runs Claude Code's own /usage command and reads Codex's local session log, decoding only the auth_mode value of ~/.codex/auth.json. When Claude Code looks signed out, it also runs claude auth status and reads only whether you are signed in and how. For Antigravity it runs agy's own /usage command, which uses no tokens, and reads only each limit's share left and reset time."
       ],
       [
         "Can I check my Claude usage without a session cookie?",
@@ -970,8 +1607,8 @@
   "compare": {
     "title": "Mac Usage Trackers for Claude and Codex, Compared",
     "meta": "This Claude usage tracker comparison shows which Mac apps read local logs or provider APIs, display weekly limits, and offer a Dock gauge for Claude or Codex.",
-    "h1": "Claude and Codex usage trackers, compared",
-    "answer": "Mac usage trackers for Claude and Codex differ most in how they get your data: some ask you to paste a cookie or session key, sign in, or add an API key. AI Usage Menu reads only what Claude Code and Codex already show on your Mac, and it is free and open source.",
+    "h1": "Claude, Codex and Antigravity usage trackers, compared",
+    "answer": "Mac usage trackers for Claude, Codex and Antigravity differ most in how they get your data: some ask you to paste a cookie or session key, sign in, or add an API key. AI Usage Menu reads only what Claude Code, Codex and Antigravity already show on your Mac, and it is free and open source.",
     "primary": "claude usage tracker comparison",
     "faqs": [
       [
@@ -1089,9 +1726,9 @@
   },
   "download": {
     "title": "Download AI Usage Menu for Mac, Free",
-    "meta": "Download AI Usage Menu for Mac to see Claude Code and Codex plan limits in the menu bar and Dock. Check requirements, install options and signature checks.",
+    "meta": "Download AI Usage Menu for Mac to see Claude Code, Codex and Antigravity limits in the menu bar and Dock. Check requirements, install steps and signatures.",
     "h1": "Download AI Usage Menu for Mac",
-    "answer": "AI Usage Menu is a free Mac app for Apple silicon and Intel Macs running macOS 13 or later. It picks up plan limits from the Claude Code and Codex installations you already use. Choose the menu bar, Dock or both during setup.",
+    "answer": "AI Usage Menu is a free Mac app for Apple silicon and Intel Macs running macOS 13 or later. It picks up plan limits from the Claude Code, Codex and Antigravity installations you already use. Choose the menu bar, Dock or both during setup.",
     "primary": "download AI Usage Menu",
     "faqs": [],
     "steps": [

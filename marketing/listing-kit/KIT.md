@@ -1,6 +1,6 @@
 # AI Usage Menu listing kit
 
-The one place to pull copy and images for any directory, listing or launch site, checked against what ships today: AI Usage Menu 1.2.0 for Mac (updated 2026-12-03).
+The one place to pull copy and images for any directory, listing or launch site, checked against what ships today: AI Usage Menu 1.3.0 for Mac (updated 2026-12-05).
 
 If a fact here disagrees with the live site, the site wins, and the kit gets fixed.
 
@@ -20,16 +20,16 @@ If a fact here disagrees with the live site, the site wins, and the kit gets fix
 | Compare page | https://aiusagemenu.com/compare |
 | Report a bug | https://github.com/navbuildz/ai-usage-menu/issues/new?template=bug.yml |
 | Platform | macOS 13 or later, Apple silicon and Intel (one universal app) |
-| Requirements | Claude Code signed in to a Claude Pro, Max or Team plan, or Codex on a ChatGPT plan. API-key accounts have no plan limits to show |
+| Requirements | Claude Code signed in to a Claude Pro, Max or Team plan, Codex on a ChatGPT plan, or the Antigravity CLI (agy) signed in to Google. API-key accounts have no plan limits to show |
 | Pricing model | Free |
 | Pricing line | Free, with no paid tier, no account and no ads |
 | License | Open source, MIT |
-| Current version | 1.2.0 (signed with Developer ID and notarized by Apple, updates itself) |
-| Download size | 5.5 MB |
+| Current version | 1.3.0 (signed with Developer ID and notarized by Apple, updates itself) |
+| Download size | 5.6 MB |
 | Languages | English |
 | Category | Developer Tools. Second choice: Productivity, then AI tools or Menu bar apps |
 
-Tags: Claude Code, Codex, Claude usage, usage limits, rate limits, menu bar app, Mac app, macOS, Dock, developer tools, AI coding, Anthropic, OpenAI, ChatGPT, open source, free, privacy
+Tags: Claude Code, Codex, Antigravity, Gemini, Claude usage, usage limits, rate limits, menu bar app, Mac app, macOS, Dock, developer tools, AI coding, Anthropic, OpenAI, ChatGPT, open source, free, privacy
 
 ## 2. Taglines
 

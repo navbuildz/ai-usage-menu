@@ -6,8 +6,8 @@ import XCTest
 private struct FixtureProvider: Provider {
     let id: String
     let result: ProviderSnapshot
-    var displayName: String { id == "claude" ? "Claude Code" : "Codex" }
-    var glyph: String { id == "claude" ? "provider-claude-code" : "provider-codex" }
+    var displayName: String { ["claude": "Claude Code", "codex": "Codex", "antigravity": "Antigravity"][id] ?? id }
+    var glyph: String { ["claude": "provider-claude-code", "codex": "provider-codex", "antigravity": "provider-antigravity"][id] ?? "" }
     func isAvailable() async -> Bool { result.state != .notInstalled }
     func read() async -> ProviderSnapshot { result }
 }
@@ -49,6 +49,15 @@ final class PanelTests: XCTestCase {
             .init(label: "Weekly", usedPercent: 57, resetsAt: now.addingTimeInterval(345600), windowMinutes: 10080, source: "Last Codex activity")
         ]
         cases.append(("codex-plan", "codex", codex))
+        var antigravity = ProviderSnapshot(asOf: now, state: .ready)
+        antigravity.limits = [
+            .init(label: "Gemini models · Weekly", usedPercent: 52, resetsAt: now.addingTimeInterval(518400), windowMinutes: 10080, source: "Antigravity /usage"),
+            .init(label: "Gemini models · 5-hour", usedPercent: 2, resetsAt: now.addingTimeInterval(12000), windowMinutes: 300, source: "Antigravity /usage"),
+            .init(label: "Claude and GPT models · Weekly", usedPercent: 0, resetsAt: nil, windowMinutes: 10080, source: "Antigravity /usage"),
+            .init(label: "Claude and GPT models · 5-hour", usedPercent: 0, resetsAt: nil, windowMinutes: 300, source: "Antigravity /usage")
+        ]
+        cases.append(("antigravity", "antigravity", antigravity))
+        cases.append(("antigravity-missing", "antigravity", missing))
         cases.append(("unknown","claude",.init(asOf:now,state:.unknownFormat,rawText:"Unrecognized fixture output")))
         // The same readings with "Show usage as: Left" (Nav, 2026-12-03).
         cases += [("normal-left","claude",normal),("codex-plan-left","codex",codex),("limit-reached-left","codex",reached),("stale-left","codex",stale)]
@@ -56,10 +65,10 @@ final class PanelTests: XCTestCase {
         defer { preferences.options.dockRingsCountDown = false }
         for (name,id,snapshot) in cases {
             preferences.options.dockRingsCountDown = name.hasSuffix("-left")
-            let providers = ["claude","codex"].map { FixtureProvider(id:$0,result:$0 == id ? snapshot : missing) }
+            let providers = ["claude","codex","antigravity"].map { FixtureProvider(id:$0,result:$0 == id ? snapshot : missing) }
             let store = UsageStore(providers:providers)
             let loaded = expectation(description:"Load fixtures")
-            loaded.expectedFulfillmentCount = 2
+            loaded.expectedFulfillmentCount = 3
             store.onChange = { loaded.fulfill() }
             store.refreshAll()
             await fulfillment(of:[loaded], timeout:3)

@@ -1,16 +1,22 @@
 ---
 import Icon from './Icon.astro';
-const {id}=Astro.props,codex=id.startsWith('codex'),command=codex?'/status':'/usage';
-const rows=codex?[['Session','5 hours','The session deadline shown in the reading','Codex CLI or the Codex tab'],['Weekly','7 days','The weekly deadline shown in the reading','Codex CLI or the Codex tab']]:[['Session','5 hours','The end of the current session window','Claude Code /usage or the Claude Code tab'],['Weekly','7 days','The weekly reset shown by Claude','Claude Code /usage or the Claude Code tab'],['Model-specific weekly','7 days, when reported','The reset on that model’s own row','Claude Code /usage, if the plan lists it']];
+const {id}=Astro.props;
+// Which tool a guide is about: Codex and Antigravity guides by prefix, the comparison by its -vs- slug, else Claude Code.
+const tool=id.startsWith('codex')?'codex':id.startsWith('antigravity')?'antigravity':id.includes('-vs-')?'all':'claude',codex=tool==='codex';
+const command={codex:'/status',claude:'/usage',antigravity:'/usage',all:'/usage'}[tool];
+const cli={codex:'Codex CLI',claude:'Claude Code',antigravity:'Antigravity CLI (agy)',all:'Claude Code or agy (/status in Codex)'}[tool];
+const docs={codex:['https://learn.chatgpt.com/docs/codex/cli','Codex CLI docs'],claude:['https://code.claude.com/docs/en/interactive-mode','Claude Code interactive commands'],antigravity:['https://antigravity.google/docs/cli/commands/usage/','Antigravity CLI /usage'],all:['https://antigravity.google/docs/cli/commands/usage/','Antigravity CLI /usage']}[tool];
+const intro={codex:'Codex reports session and weekly windows with separate reset times.',claude:'Claude Code reports session and weekly windows separately, with model-specific rows when available.',antigravity:'Antigravity reports a five-hour and a weekly window for each model group: Gemini models, and Claude and GPT models.',all:'All three tools use a five-hour window and a weekly window, each with its own reset time.'}[tool];
+const rows={codex:[['Session','5 hours','The session deadline shown in the reading','Codex CLI or the Codex tab'],['Weekly','7 days','The weekly deadline shown in the reading','Codex CLI or the Codex tab']],claude:[['Session','5 hours','The end of the current session window','Claude Code /usage or the Claude tab'],['Weekly','7 days','The weekly reset shown by Claude','Claude Code /usage or the Claude tab'],['Model-specific weekly','7 days, when reported','The reset on that model’s own row','Claude Code /usage, if the plan lists it']],antigravity:[['5-hour, per group','5 hours','The refresh shown on that group’s line','agy /usage or the Antigravity tab'],['Weekly, per group','7 days','The weekly reset shown on that group’s line','agy /usage or the Antigravity tab']],all:[['Claude Code','5 hours and 7 days','Its session and weekly resets','/usage or the Claude tab'],['Codex','5 hours and 7 days (Pro: weekly)','Its two window resets','/status or the Codex tab'],['Antigravity','5 hours and 7 days, per model group','Each group’s resets','agy /usage or the Antigravity tab']]}[tool];
 ---
 <section class="callout" id="quick-answer" aria-labelledby="qa-h" data-reveal>
   <div class="callout-head"><span class="ic-tile sm"><Icon name="lightning"/></span><h2 id="qa-h">Quick answer</h2></div>
-  <p>{codex?'Codex reports session and weekly windows with separate reset times.':'Claude Code reports session and weekly windows separately, with model-specific rows when available.'}</p>
-  <div class="qwrap"><table class="qtable"><caption class="sr-only">Plan windows and reset times</caption><thead><tr>{['Window','Length','What resets it','Where to see it'].map(l=><th scope="col">{l}</th>)}</tr></thead><tbody>{rows.map(row=><tr>{row.map((cell,i)=>i===0?<th scope="row">{cell}</th>:<td data-label={['','Length','What resets it','Where to see it'][i]}>{cell}</td>)}</tr>)}</tbody></table></div>
+  <p>{intro}</p>
+  <div class="qwrap"><table class="qtable"><caption class="sr-only">Plan windows and reset times</caption><thead><tr>{[tool==='all'?'Tool':'Window','Length','What resets it','Where to see it'].map(l=><th scope="col">{l}</th>)}</tr></thead><tbody>{rows.map(row=><tr>{row.map((cell,i)=>i===0?<th scope="row">{cell}</th>:<td data-label={['','Length','What resets it','Where to see it'][i]}>{cell}</td>)}</tr>)}</tbody></table></div>
 </section>
 <section class="cmd-card" id="commands" aria-labelledby="cmd-h" data-reveal>
   <h2 id="cmd-h">Commands</h2>
-  <p class="muted">Enter <code>{command}</code> inside an active {codex?'Codex CLI':'Claude Code'} session to see the account readout.</p>
-  <div class="cmd-surface"><Icon name="terminal-window"/>{command}<span>{codex?'Codex CLI':'Claude Code'}</span></div>
-  <a class="arrow-link" href={codex?'https://developers.openai.com/codex/cli/slash-commands/':'https://code.claude.com/docs/en/interactive-mode'}>{codex?'Codex CLI slash commands':'Claude Code interactive commands'}<Icon name="arrow-up-right"/></a>
+  <p class="muted">Enter <code>{command}</code> inside an active {cli} session to see the account readout.</p>
+  <div class="cmd-surface"><Icon name="terminal-window"/>{command}<span>{cli}</span></div>
+  <a class="arrow-link" href={docs[0]}>{docs[1]}<Icon name="arrow-up-right"/></a>
 </section>

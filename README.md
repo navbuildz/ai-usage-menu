@@ -4,7 +4,7 @@
 
 # AI Usage Menu
 
-**A free, open-source Claude usage tracker for Mac.** See your Claude Code and Codex limits in the menu bar and Dock, with no cookie or API key.
+**A free, open-source Claude usage tracker for Mac.** See your Claude Code, Codex and Antigravity limits in the menu bar and Dock, with no cookie or API key.
 
 [![Download for Mac](https://img.shields.io/badge/Download_for_Mac-free-6340d2?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/navbuildz/ai-usage-menu/releases/latest/download/AIUsageMenu.dmg)
 &nbsp;
@@ -26,7 +26,7 @@
 
 AI Usage Menu is a free, MIT-licensed Mac app that shows your **Claude Code usage** and **Codex usage** where you already look: the menu bar and the Dock. It shows the 5-hour session limit and the weekly limit, when each one resets, how fast you are using them, and what is filling them up. It reads what Claude Code and Codex already show on your Mac, so there is no cookie, password or API key to paste, and checking costs zero tokens.
 
-**AI Usage Menu never uses your Claude or ChatGPT login tokens, cookies or API keys.** It runs Claude Code's own `/usage` command and reads Codex's local session log: the legitimate, documented way to see your limits.
+**AI Usage Menu never uses your Claude or ChatGPT login tokens, cookies or API keys.** It runs Claude Code's own `/usage` command, reads Codex's local session log and runs Antigravity's own `agy /usage`: the legitimate, documented way to see your limits.
 
 > [!TIP]
 > Works with **Claude Pro, Max and Team** plans and **ChatGPT plans for Codex**. API-key accounts pay per token and have no plan limits to show.
@@ -53,7 +53,7 @@ AI Usage Menu is a free, MIT-licensed Mac app that shows your **Claude Code usag
 
 |  |  |
 | --- | --- |
-| 🔒 **Never touches your login tokens** | No login token, cookie, password or API key is used, stored or sent. It reads Claude Code's own `/usage` output and Codex's local session logs. Many trackers read your Keychain or a credentials file, or ask you to paste a cookie or session key, instead. |
+| 🔒 **Never touches your login tokens** | No login token, cookie, password or API key is used, stored or sent. It reads Claude Code's own `/usage` output, Codex's local session logs and Antigravity's `agy /usage`. Many trackers read your Keychain or a credentials file, or ask you to paste a cookie or session key, instead. |
 | 💻 **Nothing leaves your Mac** | Usage is read and shown locally. AI Usage Menu itself only checks aiusagemenu.com for updates, when it opens and once a day, and you can turn that off. |
 | 📊 **What's contributing** | See what is eating your Claude limit: long-running sessions, subagent models and large context files, each with what to do about it. |
 | 🍩 **A live Dock icon** | A ring that fills green, then amber, then red. The upper arc is your session and the lower arc is your week. |
@@ -183,7 +183,7 @@ The project is generated from `app/project.yml`; after changing targets or build
 
 | | |
 | --- | --- |
-| **Product** | A Mac menu bar and Dock app for tracking Claude Code and Codex usage. |
+| **Product** | A Mac menu bar and Dock app for tracking Claude Code, Codex and Antigravity usage. |
 | **Platforms** | macOS 13 or later on Intel and Apple silicon. |
 | **Plans** | Claude Pro, Max and Team, and ChatGPT plans for Codex. API-key accounts have no plan limits to show. |
 | **Data sources** | Claude Code’s /usage output and the usage figures it caches in ~/.claude.json; Codex’s local session logs. |
@@ -195,17 +195,17 @@ The project is generated from `app/project.yml`; after changing targets or build
 
 ## Claude usage trackers compared
 
-How Mac usage trackers for Claude and Codex get their data, from each project's own documentation, checked November 23, 2026. "Not listed" means the project's documentation does not describe the feature. AI Usage Menu is the only menu bar and Dock app here that never uses your login tokens or cookies. See the [full Claude usage tracker comparison](https://aiusagemenu.com/compare).
+How Mac usage trackers for Claude and Codex get their data, from each project's own documentation, checked November 23, 2026 (the Antigravity column on December 5, 2026). "Not listed" means the project's documentation does not describe the feature. AI Usage Menu is the only menu bar and Dock app here that never uses your login tokens or cookies. See the [full Claude usage tracker comparison](https://aiusagemenu.com/compare).
 
-| Tool | Usage source | Uses your login tokens or cookies? | Price · License | Claude Code | Codex | Live Dock gauge | Activity breakdown | Network calls by the app | Limits shown |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **AI Usage Menu** | Claude Code `/usage` and local Codex logs | 🛡️ **No** | Free · MIT | ✅ Yes | ✅ Yes | ✅ Yes | Session and context drivers | None for usage | Session, week and per-model week |
-| ClaudeUsageBar | Claude session cookie | Yes, a session cookie | Free · MIT | ✅ Yes | Separate app | Not listed | Not listed | Anthropic usage API | Session, week, per-model when available |
-| CodexBar | OAuth, CLI or cookies, by provider | Depends on the source (OAuth or cookies) | Free · MIT | ✅ Yes | ✅ Yes | Not listed | Cost and token reports | Depends on the selected source | Provider windows, incl. session and week |
-| ccusage | Local session logs | No (local logs, terminal tool) | Free · MIT | ✅ Yes | ✅ Yes | Not listed | Token and cost reports in the terminal | Pricing lookup, optional telemetry | Five-hour blocks and token totals |
-| AI Usage Bar | Provider credentials or local files | Yes, provider credentials | Free; Pro paid · Commercial | ✅ Yes | Pro tier | Not listed | Spend and cost tracking | Provider APIs; license activation | Claude session and week |
-| AI Usage Monitor | Local sign-ins and provider credentials | Yes, reuses provider sign-ins | Public download · MIT | ✅ Yes | ✅ Yes | Not listed | Not listed | Polls provider APIs every 5 min | Provider quotas, incl. 5-hour, weekly, monthly |
-| AI Meter | Logins already on the Mac (Claude credentials file, Codex auth.json, Cursor session) | Yes, login tokens kept in the Keychain | Free · MIT | ✅ Yes | ✅ Yes | No Dock icon | Per-model spend and tokens | Provider usage requests; update check | Included pools, rolling windows, on-demand spend |
+| Tool | Usage source | Uses your login tokens or cookies? | Price · License | Claude Code | Codex | Antigravity | Live Dock gauge | Activity breakdown | Network calls by the app | Limits shown |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **AI Usage Menu** | Claude Code /usage, local Codex logs and agy /usage | 🛡️ **No** | Free · MIT | ✅ Yes | ✅ Yes | ✅ Yes | ✅ Yes | Session and context drivers | None for usage | Session, week and per-model week |
+| ClaudeUsageBar | Claude session cookie | Yes, a session cookie | Free · MIT | ✅ Yes | Separate app | Not listed | Not listed | Not listed | Anthropic usage API | Session, week, per-model when available |
+| CodexBar | OAuth, CLI or cookies, by provider | Depends on the source (OAuth or cookies) | Free · MIT | ✅ Yes | ✅ Yes | Yes (experimental) | Not listed | Cost and token reports | Depends on the selected source | Provider windows, incl. session and week |
+| ccusage | Local session logs | No (local logs, terminal tool) | Free · MIT | ✅ Yes | ✅ Yes | Token and cost reports | Not listed | Token and cost reports in the terminal | Pricing lookup, optional telemetry | Five-hour blocks and token totals |
+| AI Usage Bar | Provider credentials or local files | Yes, provider credentials | Free; Pro paid · Commercial | ✅ Yes | Pro tier | Yes (Pro) | Not listed | Spend and cost tracking | Provider APIs; license activation | Claude session and week |
+| AI Usage Monitor | Local sign-ins and provider credentials | Yes, reuses provider sign-ins | Public download · MIT | ✅ Yes | ✅ Yes | Gemini only | Not listed | Not listed | Polls provider APIs every 5 min | Provider quotas, incl. 5-hour, weekly, monthly |
+| AI Meter | Logins already on the Mac (Claude credentials file, Codex auth.json, Cursor session) | Yes, login tokens kept in the Keychain | Free · MIT | ✅ Yes | ✅ Yes | Not listed | No Dock icon | Per-model spend and tokens | Provider usage requests; update check | Included pools, rolling windows, on-demand spend |
 
 ## FAQ
 
@@ -223,7 +223,7 @@ No. AI Usage Menu never reads your Keychain and never uses, stores or sends a Cl
 
 ### Do I need to sign in?
 
-No new sign-in. AI Usage Menu uses the Claude Code and Codex sign-ins already on your Mac, and it never uses their login tokens, cookies or API keys.
+No new sign-in. AI Usage Menu uses the Claude Code, Codex and Antigravity sign-ins already on your Mac, and it never uses their login tokens, cookies or API keys.
 
 ### Is AI Usage Menu free?
 
@@ -307,7 +307,7 @@ To report a vulnerability, follow [SECURITY.md](SECURITY.md) and report it priva
 
 [MIT](LICENSE) © 2026 BaseThread LLC. Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-AI Usage Menu is not affiliated with Anthropic or OpenAI. Claude is a trademark of Anthropic, PBC. Codex and ChatGPT are trademarks of OpenAI.
+AI Usage Menu is not affiliated with Anthropic, OpenAI or Google. Claude is a trademark of Anthropic, PBC. Codex and ChatGPT are trademarks of OpenAI. Antigravity and Gemini are trademarks of Google LLC.
 
 <div align="center">
 

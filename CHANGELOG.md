@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 | 2026-12-05
+
+- Antigravity support: a new Antigravity tab shows the 5-hour and weekly limits for its Gemini models and its Claude and GPT models, with reset times and a pace line. If Antigravity isn't installed, the tab links to Google's install page.
+- Antigravity joins the menu bar, the Dock and usage alerts alongside Claude Code and Codex.
+- Each tool now shows its own logo in its tab and menu bar item.
+
 ## 1.2.0 | 2026-12-03
 
 - Choose whether the app shows what you've used or what's left. The setting now covers the menu bar, the window and the Dock, and your current Dock choice carries over.

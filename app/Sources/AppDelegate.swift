@@ -12,7 +12,7 @@ private final class UsageWindow: NSWindow {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverDelegate {
     private let services = AppServices()
     private var welcome: NSWindow?
-    private let store = UsageStore(saved: .standard)
+    let store = UsageStore(saved: .standard)
     let preferences = DisplayPreferences(defaults: ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil ? .standard : UserDefaults(suiteName: "ai.aiusagemenu.tests.display")!)
     var statusItemCount: Int { items.count }
     private(set) var items: [String: NSStatusItem] = [:]
