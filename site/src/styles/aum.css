@@ -921,3 +921,7 @@ figure.dataflow{margin:0 auto}
    the icons go and the padding tightens so the row still fits beside the logo and the download button. */
 .desktop-links a{white-space:nowrap}
 @media (max-width:1180px){.desktop-links a{padding:8px 9px}.desktop-links a .ic,.desktop-links a .plogo{display:none}}
+
+/* Usage credits (1.4.0): a ring that shows dollars, and the spent line under the row title. */
+.ring span.money{font-size:11.5px;letter-spacing:-.03em}
+.ap-row small.spent{color:var(--p-ink,var(--ink));font-weight:600}

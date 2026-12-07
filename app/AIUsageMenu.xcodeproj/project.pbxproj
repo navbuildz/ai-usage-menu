@@ -72,6 +72,7 @@
 		D2A68760BA0E3B67415558D9 /* usage-12-128.png in Resources */ = {isa = PBXBuildFile; fileRef = 5874D395A2AA483DD8042429 /* usage-12-128.png */; };
 		D4057CABB45CA79F6C0E5ED1 /* usage-57-128.png in Resources */ = {isa = PBXBuildFile; fileRef = 41DB49CC7B27719EFF9F24AE /* usage-57-128.png */; };
 		D53DD453D76DB2A9A1218A01 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 67BC9FC51110F4768B036FEC /* Sparkle */; };
+		D9007FD4E0EEF0CF22DFB229 /* claude-credits-cache.json in Resources */ = {isa = PBXBuildFile; fileRef = C69E8DE1455B72FF81BC9825 /* claude-credits-cache.json */; };
 		E0DAB80D1F5A45370D5A65BE /* two-numbers-dark-32.png in Resources */ = {isa = PBXBuildFile; fileRef = E20F8E4B3073744389DCC6A5 /* two-numbers-dark-32.png */; };
 		E912F5B77ABE3224CC971C29 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E6643CCF7FEED79E2F9521BB /* Assets.xcassets */; };
 		EF3B9D059089BEC2F769E72F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 48E9B2A65FF4315297CA88AD /* Localizable.xcstrings */; };
@@ -151,6 +152,7 @@
 		C315B9D2ED0AC18A2769AE26 /* UpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateService.swift; sourceTree = "<group>"; };
 		C5E9FF5F1B8AD0C35F741511 /* DisplayModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayModel.swift; sourceTree = "<group>"; };
 		C65E7EC2A17D399EB29531A0 /* claude-api-key.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "claude-api-key.txt"; sourceTree = "<group>"; };
+		C69E8DE1455B72FF81BC9825 /* claude-credits-cache.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "claude-credits-cache.json"; sourceTree = "<group>"; };
 		DA95929C7ACAD18C75A734A0 /* null-limits.jsonl */ = {isa = PBXFileReference; path = "null-limits.jsonl"; sourceTree = "<group>"; };
 		DB02AD054BAD3912030685CF /* usage-72-128.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "usage-72-128.png"; sourceTree = "<group>"; };
 		DC2967245079D0E961338178 /* AntigravityProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntigravityProvider.swift; sourceTree = "<group>"; };
@@ -216,6 +218,7 @@
 				A2E1308D85A1649464AA3743 /* auth-apikey.json */,
 				C65E7EC2A17D399EB29531A0 /* claude-api-key.txt */,
 				20CCFB6492C8285788F58A65 /* claude-bedrock.txt */,
+				C69E8DE1455B72FF81BC9825 /* claude-credits-cache.json */,
 				DA95929C7ACAD18C75A734A0 /* null-limits.jsonl */,
 				05DE930E7F717DB4FAD614F4 /* rate-limits.jsonl */,
 				DE691EAB1A1A0C8D5F868A44 /* subscription.txt */,
@@ -427,6 +430,7 @@
 				25E79A6D064A7030F085CA94 /* auto-both-32.png in Resources */,
 				A07292B285DB37C4E43ED4F8 /* claude-api-key.txt in Resources */,
 				32F50F5B83E9AA231B8F7110 /* claude-bedrock.txt in Resources */,
+				D9007FD4E0EEF0CF22DFB229 /* claude-credits-cache.json in Resources */,
 				FF2569D94F2B474AEC05CD93 /* codex-stale-128.png in Resources */,
 				F778516ED0E5A7BAE73C32E9 /* codex-stale-32.png in Resources */,
 				1B8BAC6DB12BCBC55326A673 /* custom-57-128.png in Resources */,
@@ -629,7 +633,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 13;
 				ENABLE_APP_SANDBOX = NO;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -638,7 +642,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.aiusagemenu.app;
 				PRODUCT_NAME = "AI Usage Menu";
 				SDKROOT = macosx;
@@ -652,7 +656,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 13;
 				ENABLE_APP_SANDBOX = NO;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -661,7 +665,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.aiusagemenu.app;
 				PRODUCT_NAME = "AI Usage Menu";
 				SDKROOT = macosx;

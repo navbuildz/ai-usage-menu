@@ -105,6 +105,14 @@ enum ClaudeParser {
                 // so a paying user is never told they have no plan.
                 result.state = isCostSummary(text) ? .nonSubscription : .unknownFormat
                 result.rawText = text
+                // Claude Code says the account is on a plan and prints its usage breakdown, but no session
+                // or weekly limits: a work or enterprise plan without them (Nav's work laptop, 2026-12-07).
+                // The plan line alone is not enough: it also opens output whose limits failed to load.
+                if result.state == .unknownFormat, !periods.isEmpty,
+                   text.contains("You are currently using your subscription to power your Claude Code usage") {
+                    result.state = .noLimits
+                    result.rawText = nil
+                }
             }
         } else {
             result.details = [.init(label: "Plan", value: "Claude subscription")]

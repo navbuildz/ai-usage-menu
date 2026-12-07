@@ -1,7 +1,7 @@
 [
   {
     "id": "home",
-    "bodyWords": 1299,
+    "bodyWords": 1382,
     "keywords": [
       "claude usage tracker",
       "ai usage tracker mac",
@@ -31,7 +31,7 @@
   },
   {
     "id": "claude-code-usage",
-    "bodyWords": 1755,
+    "bodyWords": 1861,
     "keywords": [
       "claude code usage",
       "claude code usage limit",
@@ -61,7 +61,7 @@
   },
   {
     "id": "codex-usage",
-    "bodyWords": 1754,
+    "bodyWords": 1771,
     "keywords": [
       "codex usage",
       "codex usage limit",
@@ -91,7 +91,7 @@
   },
   {
     "id": "claude-usage-limits",
-    "bodyWords": 2260,
+    "bodyWords": 2318,
     "keywords": [
       "claude usage limits",
       "claude 5 hour limit",
@@ -123,7 +123,7 @@
   },
   {
     "id": "claude-weekly-limits",
-    "bodyWords": 1014,
+    "bodyWords": 1016,
     "keywords": [
       "claude weekly limits",
       "claude weekly limit",
@@ -151,7 +151,7 @@
   },
   {
     "id": "claude-code-limits",
-    "bodyWords": 972,
+    "bodyWords": 998,
     "keywords": [
       "claude code limits",
       "claude code limit",
@@ -178,7 +178,7 @@
   },
   {
     "id": "claude-guest-pass",
-    "bodyWords": 932,
+    "bodyWords": 934,
     "keywords": [
       "claude 7 day pass",
       "claude guest pass",
@@ -205,7 +205,7 @@
   },
   {
     "id": "codex-5-hour-limit",
-    "bodyWords": 920,
+    "bodyWords": 922,
     "keywords": [
       "codex 5 hour limit",
       "codex five hour limit",
@@ -232,7 +232,7 @@
   },
   {
     "id": "antigravity-usage-limits",
-    "bodyWords": 1077,
+    "bodyWords": 1079,
     "keywords": [
       "antigravity usage limits",
       "antigravity limits",
@@ -263,7 +263,7 @@
   },
   {
     "id": "antigravity-cli",
-    "bodyWords": 981,
+    "bodyWords": 983,
     "keywords": [
       "antigravity cli",
       "antigravity cli install",
@@ -291,7 +291,7 @@
   },
   {
     "id": "codex-usage-dashboard",
-    "bodyWords": 932,
+    "bodyWords": 934,
     "keywords": [
       "codex usage dashboard",
       "codex usage page",
@@ -318,7 +318,7 @@
   },
   {
     "id": "claude-code-vs-codex-vs-antigravity",
-    "bodyWords": 1111,
+    "bodyWords": 1113,
     "keywords": [
       "claude code vs codex",
       "codex vs claude code",
@@ -345,7 +345,7 @@
   },
   {
     "id": "claude-pro-limits",
-    "bodyWords": 953,
+    "bodyWords": 955,
     "keywords": [
       "claude pro limits",
       "claude max limits",
@@ -372,7 +372,7 @@
   },
   {
     "id": "antigravity-pricing",
-    "bodyWords": 960,
+    "bodyWords": 962,
     "keywords": [
       "antigravity pricing",
       "antigravity plans",
@@ -399,7 +399,7 @@
   },
   {
     "id": "open-source",
-    "bodyWords": 1327,
+    "bodyWords": 1134,
     "keywords": [
       "open source claude usage tracker",
       "claude usage tracker github",
@@ -422,7 +422,7 @@
   },
   {
     "id": "privacy",
-    "bodyWords": 1277,
+    "bodyWords": 1300,
     "keywords": [
       "claude usage tracker without cookie",
       "is it safe to paste claude session cookie",
@@ -446,7 +446,7 @@
   },
   {
     "id": "compare",
-    "bodyWords": 1443,
+    "bodyWords": 1448,
     "keywords": [
       "claude usage tracker comparison",
       "claude usage tracker alternatives",
@@ -476,7 +476,7 @@
   },
   {
     "id": "download",
-    "bodyWords": 1014,
+    "bodyWords": 1067,
     "keywords": [
       "download claude usage tracker mac",
       "claude usage app mac",
@@ -495,6 +495,36 @@
     "types": [
       "BreadcrumbList",
       "SoftwareApplication",
+      "HowTo"
+    ]
+  },
+  {
+    "id": "claude-usage-credits",
+    "bodyWords": 1526,
+    "keywords": [
+      "claude usage credits",
+      "claude extra usage",
+      "claude code usage credits",
+      "claude enterprise usage limits",
+      "claude enterprise usage",
+      "claude spend limit",
+      "claude extra usage limit",
+      "claude usage based billing"
+    ],
+    "date": "2026-12-07",
+    "title": "Claude Usage Credits: Extra Usage and Spend Caps",
+    "titleLength": 48,
+    "primary": "claude usage credits",
+    "description": "Claude usage credits keep you working past your limits at API rates, up to a monthly cap. See who sets the cap, what happens at it and how to track it.",
+    "descriptionLength": 151,
+    "first120": "Claude usage credits keep you working past your limits at API rates, up to a monthly cap. See who sets the cap, what hap",
+    "heading": "Claude usage credits, and how to track your spend cap",
+    "canonical": "https://aiusagemenu.com/claude-usage-credits",
+    "og": "https://aiusagemenu.com/art/og-claude-usage-credits.jpg",
+    "types": [
+      "BreadcrumbList",
+      "Article",
+      "FAQPage",
       "HowTo"
     ]
   }

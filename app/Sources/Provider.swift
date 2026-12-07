@@ -24,6 +24,9 @@ struct LimitWindow: Codable {
     let resetsAt: Date?
     let windowMinutes: Int?
     let source: String
+    /// Set for a dollar spend cap (Claude usage credits on work and enterprise accounts), where the
+    /// percent is spent over cap. Nil for session and weekly windows.
+    var spend: SpendCap? = nil
 
     /// Usage at `time`. Once the window's reset time has passed nothing has been used in the
     /// new window yet, so a known reading becomes 0 (Codex shows "100% left" then too).
@@ -34,6 +37,45 @@ struct LimitWindow: Codable {
     }
 
     func hasReset(at time: Date) -> Bool { resetsAt.map { $0 <= time } ?? false }
+}
+
+/// A spend cap in money: what is spent so far and the cap, in the account's currency.
+struct SpendCap: Codable, Equatable {
+    let spent: Double
+    let cap: Double
+    let currency: String
+
+    var left: Double { max(0, cap - spent) }
+    var percent: Double { cap > 0 ? min(100, max(0, spent / cap * 100)) : 0 }
+
+    private var symbol: String {
+        if currency.uppercased() == "USD" { return "$" }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = currency
+        return formatter.currencySymbol ?? currency + " "
+    }
+
+    /// "$180", "$1.8k", "$12k": short enough for the menu bar and the Dock.
+    func short(_ amount: Double) -> String {
+        let value = max(0, amount)
+        if value < 999.5 { return symbol + String(Int(value.rounded())) }
+        let thousands = value / 1000
+        let text = thousands < 9.95 ? String(format: "%.1f", (thousands * 10).rounded() / 10) : String(Int(thousands.rounded()))
+        return symbol + (text.hasSuffix(".0") ? String(text.dropLast(2)) : text) + "k"
+    }
+
+    /// "$179.52", "$2,000.00": exact, for the window.
+    func full(_ amount: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = currency
+        formatter.locale = Locale(identifier: "en_US")
+        return formatter.string(from: NSNumber(value: amount)) ?? short(amount)
+    }
+
+    /// The short amount the menu bar and Dock show: spent, or left when the app shows what is left.
+    func shown(left showsLeft: Bool) -> String { short(showsLeft ? left : spent) }
 }
 
 struct DetailRow: Codable { let label: String; let value: String }
@@ -116,6 +158,10 @@ extension ProviderSnapshot {
             // subscription (seen after a limit and a model switch). One or two in a row after a plan
             // reading are treated as a failed read; the third in a row is believed.
             detail = "Claude Code printed its cost summary instead of your plan limits."
+        case .noLimits where failedReads < 2 && spendCap == nil:
+            // A plan reading that suddenly has no limits is more likely a read that lost them than a
+            // plan change; the third in a row is believed, as with the cost summary above.
+            detail = "Claude Code printed no limits for this plan."
         default: return nil
         }
         var kept = self
@@ -126,7 +172,17 @@ extension ProviderSnapshot {
 }
 
 extension ProviderSnapshot {
+    /// The spend cap when this reading is a credits account (its only limit is the cap).
+    var spendCap: SpendCap? {
+        guard !limits.isEmpty, limits.allSatisfy({ $0.spend != nil }) else { return nil }
+        return limits.first?.spend
+    }
+
+    /// Usage credits on any account: the cap of a credits account, or the credits row under a plan's limits.
+    var usageCredits: SpendCap? { limits.lazy.compactMap(\.spend).first }
+
     var onboardingStatus: String {
+        if spendCap != nil { return "Plan: usage credits" }
         if state == .nonSubscription { return "API key (no plan limits)" }
         if state == .ready || details.contains(where: { $0.label == "Plan" }) { return "Plan: subscription" }
         if case .limitReached = state { return "Plan: subscription" }

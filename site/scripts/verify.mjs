@@ -8,7 +8,8 @@ import {facts} from '../src/data/facts.mjs';
 import {pageText} from './page-text.mjs';
 import {dates,guides} from '../src/data/shared.mjs';
 // Ranges count everything in <main>, so they include page chrome (eyebrows, figure captions, the download card, the closing call to action) as well as the copy.
-const ranges={'open-source':[600,1450],'antigravity-usage-limits':[900,1700],'antigravity-cli':[900,1700],'antigravity-pricing':[900,1700],'codex-usage-dashboard':[900,1700],'claude-pro-limits':[900,1700],'claude-code-vs-codex-vs-antigravity':[900,1700],privacy:[600,1300],home:[900,1300],compare:[900,1600],'claude-usage-limits':[1600,2300],'claude-code-usage':[1200,1850],'codex-usage':[1200,1850],'claude-weekly-limits':[900,1700],'claude-code-limits':[900,1700],'claude-guest-pass':[900,1700],'codex-5-hour-limit':[900,1700]};
+// 2026-12-07: home, claude-code-usage and claude-usage-limits +100/+50/+100 for the work-account and usage credits copy (1.4.0) and the 19th guide in the Explore list.
+const ranges={'open-source':[600,1450],'antigravity-usage-limits':[900,1700],'antigravity-cli':[900,1700],'antigravity-pricing':[900,1700],'codex-usage-dashboard':[900,1700],'claude-pro-limits':[900,1700],'claude-usage-credits':[900,1700],'claude-code-vs-codex-vs-antigravity':[900,1700],privacy:[600,1300],home:[900,1400],compare:[900,1600],'claude-usage-limits':[1600,2400],'claude-code-usage':[1200,1900],'codex-usage':[1200,1850],'claude-weekly-limits':[900,1700],'claude-code-limits':[900,1700],'claude-guest-pass':[900,1700],'codex-5-hour-limit':[900,1700]};
 const full=[],reports=[];
 const root='../app/build/site-dist';
 const titles=new Set(), keywordOwners=new Set(),h1s=new Set();
@@ -115,7 +116,7 @@ assert.equal(await readRepository(cfg,async()=>new Response(null,{status:404})),
 const values=[{stargazers_count:11,forks_count:2,open_issues_count:1,license:{spdx_id:'MIT'}},[{}],[{tag_name:'v1',assets:[{download_count:4}]}]];
 let i=0;const success=await readRepository(cfg,async()=>Response.json(values[i++],{headers:{link:'<https://api.github.com/test?page=3>; rel="last"'}}));
 assert.equal(success.stars,11);assert.equal(success.contributors,3);assert.equal(success.releases[0].downloads,4);
-assert.equal(Object.keys(pages).length,18); // 18 since the six Antigravity, Codex dashboard, Claude plans and comparison guides (2026-12-05)
+assert.equal(Object.keys(pages).length,19); // 19 since Claude usage credits (2026-12-07); 18 since the six Antigravity, Codex dashboard, Claude plans and comparison guides (2026-12-05)
 // Release day: the site is written for a public repository and a signed, notarized download.
 const cfg2=JSON.parse(await fs.readFile('src/data/repo.json','utf8'));
 const releaseGaps=[cfg2.owner==='OWNER'&&'repo.json owner is the OWNER placeholder (clone command and GitHub links are hidden)',!cfg2.dmg&&'repo.json dmg is empty (download buttons use <repo>/releases/latest/download/AIUsageMenu.dmg)'].filter(Boolean);

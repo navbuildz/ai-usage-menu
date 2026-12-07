@@ -18,6 +18,9 @@ struct DockSnapshot: Equatable {
     var centerIsWeekly = false
     /// Rings show what is left (full ring, shrinking) and the numbers show percent left.
     var countsDown = false
+    /// A credits account: one ring for the spend cap, with money in the middle when `dollars` is on.
+    var spend: SpendCap?
+    var dollars = true
 
     static let sessionSpan: TimeInterval = 5 * 3600
     static let weeklySpan: TimeInterval = 7 * 86_400
@@ -73,6 +76,16 @@ struct DockSnapshot: Equatable {
             result.centerIsWeekly = centerIsWeekly
             result.sessionLeft = timeLeft(snapshots[provider.id], .session, weeklyModel: "", at: now)
             result.weeklyLeft = timeLeft(snapshots[provider.id], .weekly, weeklyModel: options.dockWeeklyModel, at: now)
+            if let cap = snapshots[provider.id]?.spendCap {
+                // One cap, one ring: the session slot carries it and the weekly slot stays empty.
+                result.spend = cap
+                result.dollars = options.creditsInDollars
+                result.weekly = nil
+                result.centerIsWeekly = false
+                result.twoNumbers = false
+                result.sessionLeft = nil
+                result.weeklyLeft = nil
+            }
         }
         return result
     }
@@ -157,6 +170,17 @@ enum DockIconRenderer {
             c.setLineWidth(0.6)
             c.setStrokeColor(NSColor.white.withAlphaComponent(0.25).cgColor)
             stroke(0, shown(value), radius: 34.7)
+        }
+        if let spend = snapshot.spend {
+            segment(start: 0, length: 360, value: snapshot.session)
+            guard snapshot.dollars else {
+                drawLabel(spend.percent.shown(left: snapshot.countsDown), fontSize: size < 128 ? 27 : 20, ink: ink, in: c)
+                return
+            }
+            // Money is wider than a percent, so it gets about three quarters of the size (Nav, 2026-12-07).
+            drawLabel(spend.shown(left: snapshot.countsDown), fontSize: size < 128 ? 20 : 15, ink: ink, y: 54, in: c)
+            drawLabel(snapshot.countsDown ? "left" : "of " + spend.short(spend.cap), fontSize: size < 128 ? 10 : 8, ink: ink.withAlphaComponent(0.7), y: 39, in: c)
+            return
         }
         // Rounded caps extend beyond the endpoints. Leave room for both at each break.
         segment(start: -50, length: 100, value: snapshot.sessionLeft.map { 100 * $0 / DockSnapshot.sessionSpan } ?? snapshot.session, countdown: snapshot.sessionLeft != nil)

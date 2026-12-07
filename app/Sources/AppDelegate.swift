@@ -161,7 +161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
             let provider = store.providers.first { $0.id == key }
             let value = store.menuValue(key, options: options)
             let pair = options.twoMenuNumbers && options.showPercent ? store.menuPair(key, options: options) : nil
-            let visual = MenuItemVisual(value: value, pair: pair, countdown: pair == nil ? store.menuCountdown(value, options: options) : nil, provider: provider, options: options, appearance: button.effectiveAppearance)
+            let visual = MenuItemVisual(value: value, pair: pair, countdown: pair == nil ? store.menuCountdown(value, options: options) : nil, provider: provider, options: options, appearance: button.effectiveAppearance, spend: store.spendCap(for: value))
             button.title = visual.title
             button.font = .monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
             button.image = visual.image

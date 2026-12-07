@@ -9,7 +9,7 @@
     "faqs": [
       [
         "How do I track my Claude usage on Mac?",
-        "Sign in to Claude Code with your subscription. Open AI Usage Menu and choose the Claude Code tab to see the reported windows and reset times."
+        "Sign in to Claude Code with your Claude account, personal or work. Open AI Usage Menu and choose the Claude tab to see the reported windows and reset times."
       ],
       [
         "Does it need my Claude password or cookie?",
@@ -28,8 +28,8 @@
         "Checking opens a usage readout without sending a model prompt."
       ],
       [
-        "Does it work with an API key?",
-        "No. AI Usage Menu shows plan limits: the 5-hour and weekly windows of Claude Pro, Max and Team and of ChatGPT plans for Codex. API-key accounts pay per token and have no such limits, so there is nothing to show."
+        "Does it work with a work or enterprise Claude account?",
+        "Yes. If your account has 5-hour and weekly limits, it shows those. If it runs on a usage credits cap instead, as some work accounts do, it shows the dollars spent against the cap, such as $180 of $2,000, and when the cap resets. An API key bills per token with no limit or cap, so there is nothing to track."
       ],
       [
         "Does it work on Intel Macs?",
@@ -64,7 +64,7 @@
     "sections": [
       [
         "Your limits, at a glance",
-        "Each window has its own percentage and reset time. Read the session, weekly and available model-specific limits together to see which one will fill first. Check Claude Code usage against the terminal, or check Codex usage against its last local activity. A pace line tells you whether you'll run out before your limit resets."
+        "Each window has its own percentage and reset time. Read the session, weekly and available model-specific limits together to see which one will fill first. Check Claude Code usage against the terminal, or check Codex usage against its last local activity. A pace line tells you whether you'll run out before your limit resets. On a work account with a usage credits cap, it shows the dollars spent against the cap instead."
       ],
       [
         "See what's eating your limit",
@@ -143,12 +143,12 @@
         "The Claude usage tracker comparison lists how each tool gets its data, whether a credential must be supplied, and where the result appears. Use the usage-source column to distinguish a native CLI reading from a direct provider request."
       ],
       [
-        "Does it work with an API key?",
-        "No. AI Usage Menu shows plan limits: the 5-hour and weekly windows of Claude Pro, Max and Team and of ChatGPT plans for Codex. API-key accounts pay per token and have no such limits, so there is nothing to show."
+        "Does it work with a work or enterprise Claude account?",
+        "Yes. If your account has 5-hour and weekly limits, it shows those. If it runs on a usage credits cap instead, as some work accounts do, it shows the dollars spent against the cap, such as $180 of $2,000, and when the cap resets. An API key bills per token with no limit or cap, so there is nothing to track."
       ]
     ],
     "steps": [
-      "Open Claude Code on your Mac using your Claude subscription.",
+      "Open Claude Code on your Mac with your Claude account, personal or work.",
       "Type /usage to read the session, weekly and any model-specific windows.",
       "Open AI Usage Menu and select Claude Code to keep the readings visible."
     ],
@@ -171,7 +171,11 @@
       ],
       [
         "Set up Claude Code",
-        "Install Claude Code and sign in with your Claude Pro, Max or Team subscription. AI Usage Menu uses that existing installation."
+        "Install Claude Code and sign in with your Claude account: Pro, Max, Team or Enterprise. AI Usage Menu uses that existing installation."
+      ],
+      [
+        "Work and enterprise accounts",
+        "Some work accounts have no 5-hour or weekly limits. Claude Code bills them against usage credits, with a monthly cap an admin sets. Its /usage screen then shows a Usage credits bar, such as $179.60 of $2,000.00 spent, with the reset date. AI Usage Menu shows the same figure as $180 in the menu bar and Dock, or as a percent if you prefer. Read more in Claude usage credits."
       ],
       [
         "Check Claude Code usage before a long coding session",
@@ -267,8 +271,8 @@
         "The refresh reads existing local records without issuing a new model request. Work done in a different client may not be reflected in this Mac's newest event, so repeated refreshes can legitimately show exactly the same timestamp."
       ],
       [
-        "Does it work with an API key?",
-        "No. AI Usage Menu shows plan limits: the 5-hour and weekly windows of Claude Pro, Max and Team and of ChatGPT plans for Codex. API-key accounts pay per token and have no such limits, so there is nothing to show."
+        "Does it work with an API key or a work account?",
+        "With an API key there is nothing to show: Codex and Claude Code both bill an API key per token, with no limit or cap. A Codex sign-in with a ChatGPT plan shows its windows. For Claude, a work account with a usage credits cap shows the dollars spent against the cap."
       ]
     ],
     "steps": [
@@ -291,7 +295,7 @@
       ],
       [
         "Using Claude Code too?",
-        "Switch to the Claude Code tab for its own subscription limits. Each provider retains its own windows and timestamps."
+        "Switch to the Claude tab for its own plan limits. Each provider retains its own windows and timestamps."
       ],
       [
         "Check Codex usage against the time of your last task",
@@ -390,7 +394,7 @@
     "steps": [
       "Open Settings in Claude and choose Usage for your account view.",
       "In Claude Code, enter /usage for a terminal readout.",
-      "Open the Claude Code tab in AI Usage Menu to see the windows on your Mac."
+      "Open the Claude tab in AI Usage Menu to see the windows on your Mac."
     ],
     "sections": [
       [
@@ -407,7 +411,11 @@
       ],
       [
         "Pro, Max and Team",
-        "Max gives five times Pro's usage, Ultra ten times Pro's week, and Team is priced per seat. Verified Ultra accounts have no five-hour limit. Claude Pro limits compares them."
+        "Max gives five times Pro's usage, Ultra ten times Pro's week, and Team is priced per seat. Verified Ultra accounts have no five-hour limit. Claude Pro limits compares them. Team and Enterprise members can also have usage credits with a monthly cap."
+      ],
+      [
+        "Usage credits and spend caps",
+        "Usage credits keep Claude working after a limit, billed at API rates up to a monthly cap. Some work accounts have no session or weekly limits and run on that cap alone. Claude usage credits explains how it works."
       ],
       [
         "Why you hit the limit faster than expected",
@@ -604,7 +612,7 @@
       ],
       [
         "Do Claude Code limits apply with an API key?",
-        "No. With an API key, Claude Code is billed per use and has no plan limits to show. Anthropic points API-key users to /cost for spend."
+        "No. With an API key, Claude Code is billed per use and has no plan limits to show. Anthropic points API-key users to /cost for spend. A work account with a usage credits cap is different: it has a monthly dollar cap, and AI Usage Menu shows the spend against it."
       ]
     ],
     "steps": [
@@ -643,7 +651,7 @@
       ],
       [
         "Keeping the limits in view",
-        "AI Usage Menu runs the same /usage check for you in the background and shows the result in your Mac menu bar and Dock. There is no cookie, API key or sign-in to paste. The Claude Code tab shows every row with its reset time, a pace line for whether you'll run out first, and what's filling the window, such as long sessions or subagent models."
+        "AI Usage Menu runs the same /usage check for you in the background and shows the result in your Mac menu bar and Dock. There is no cookie, API key or sign-in to paste. The Claude tab shows every row with its reset time, a pace line for whether you'll run out first, and what's filling the window, such as long sessions or subagent models."
       ]
     ],
     "sources": [
@@ -1562,7 +1570,7 @@
       ],
       [
         "What the app reads and writes",
-        "The Claude reader runs Claude Code's /usage command and reads one field of ~/.claude.json, cachedUsageUtilization: the usage figures Claude Code saves when /usage runs, so your numbers are current rather than one refresh behind. The app decodes no other field in that file. The Codex reader checks session logs under ~/.codex/sessions and reads only the auth_mode value from ~/.codex/auth.json, never a key or token. The activity breakdown uses local Claude Code session metadata. The app stores local settings and uses its own working directory for Claude Code."
+        "The Claude reader runs Claude Code's /usage command and reads one field of ~/.claude.json, cachedUsageUtilization: the usage figures Claude Code saves when /usage runs, so your numbers are current rather than one refresh behind. On accounts with usage credits, the same field holds the amount spent and the cap, which the app also reads. The app decodes no other field in that file. The Codex reader checks session logs under ~/.codex/sessions and reads only the auth_mode value from ~/.codex/auth.json, never a key or token. The activity breakdown uses local Claude Code session metadata. The app stores local settings and uses its own working directory for Claude Code."
       ],
       [
         "Why we never use your login token",
@@ -1574,7 +1582,7 @@
       ],
       [
         "What Claude Code itself does",
-        "Claude Code may contact Anthropic when it retrieves subscription usage. That request belongs to Claude Code. AI Usage Menu itself only checks aiusagemenu.com for updates, when it opens and once a day, and you can turn that off."
+        "Claude Code may contact Anthropic when it retrieves your usage. That request belongs to Claude Code. AI Usage Menu itself only checks aiusagemenu.com for updates, when it opens and once a day, and you can turn that off."
       ],
       [
         "Privacy policy",
@@ -1582,7 +1590,7 @@
       ],
       [
         "How can a Claude usage tracker work without your cookie?",
-        "A Claude usage tracker that never touches your cookie can use the signed-in CLI that already displays your subscription information. The Claude reader starts that installed tool and reads its usage output. The app never asks you to export a browser session or put a secret in a settings field."
+        "A Claude usage tracker that never touches your cookie can use the signed-in CLI that already displays your plan and usage. The Claude reader starts that installed tool and reads its usage output. The app never asks you to export a browser session or put a secret in a settings field."
       ],
       [
         "Is it safe to paste Claude session cookie data into a tracker?",
@@ -1621,7 +1629,7 @@
       ],
       [
         "What's the difference between ccusage and a menu bar app?",
-        "ccusage reports token and cost information from local logs in the terminal. AI Usage Menu displays subscription windows, reset times and current percentages in the Mac menu bar and Dock."
+        "ccusage reports token and cost information from local logs in the terminal. AI Usage Menu displays plan limits, usage credits caps, reset times and current percentages in the Mac menu bar and Dock."
       ],
       [
         "Is AI Usage Menu a ccusage alternative for checking a weekly allowance?",
@@ -1739,7 +1747,7 @@
     "sections": [
       [
         "Requirements",
-        "Works with Claude Pro, Max and Team plans and ChatGPT plans for Codex. API-key accounts have no plan limits to show."
+        "Works with Claude Pro, Max, Team and Enterprise, including work accounts with a usage credits cap (shown in dollars), ChatGPT plans for Codex, and Antigravity. API keys bill per token with no cap, so there is nothing to track."
       ],
       [
         "Verify the download",
@@ -1751,7 +1759,7 @@
       ],
       [
         "What do I need to track Claude usage on a Mac?",
-        "To track Claude usage on a Mac, install Claude Code on the same Mac and verify that its sign-in uses the subscription you expect. Open the interactive client and inspect its usage screen before troubleshooting the menu bar. If that screen has no session or weekly windows because the account uses an API key, installing the tracker cannot add those allowances. Once you see provider windows, compare one label and reset time between the terminal and the tracker. The app uses the account already available to Claude Code."
+        "To track Claude usage on a Mac, install Claude Code on the same Mac and verify that its sign-in uses the account you expect. Open the interactive client and inspect its usage screen before troubleshooting the menu bar. If that screen has no session or weekly windows but shows a usage credits bar, the app shows that cap in dollars. If it shows neither because the account uses an API key, there is nothing to track. Once you see provider windows, compare one label and reset time between the terminal and the tracker. The app uses the account already available to Claude Code."
       ],
       [
         "What changes for Codex?",
@@ -1771,6 +1779,114 @@
       "download claude usage tracker mac",
       "claude usage app mac",
       "codex usage app mac"
+    ]
+  },
+  "claude-usage-credits": {
+    "title": "Claude Usage Credits: Extra Usage and Spend Caps",
+    "meta": "Claude usage credits keep you working past your limits at API rates, up to a monthly cap. See who sets the cap, what happens at it and how to track it.",
+    "h1": "Claude usage credits, and how to track your spend cap",
+    "answer": "Usage credits let Claude keep working after you use up a session or weekly limit. They're billed at standard API rates, up to a monthly spending cap: you set it yourself on Pro, Max and Ultra, and an admin sets it on Team and Enterprise. Some work accounts have no session or weekly limits at all and run on the cap alone. AI Usage Menu shows that cap in your menu bar and Dock, such as $180 of $2,000.",
+    "primary": "claude usage credits",
+    "faqs": [
+      [
+        "What are Claude usage credits?",
+        "Anthropic's pay-as-you-go top-up for Claude plans. Once you use up a session or weekly limit, requests switch to usage credits at standard API rates instead of stopping, up to the monthly cap."
+      ],
+      [
+        "Are usage credits the same as Claude extra usage?",
+        "Yes. Some Enterprise settings pages call the switch \"Enable extra usage\", while Pro, Max and Team say \"Turn on usage credits\". Both turn on the same pay-as-you-go billing with a monthly cap."
+      ],
+      [
+        "Do usage credits work in Claude Code?",
+        "Yes. Anthropic says they cover Claude chats and Claude Code in the terminal, and on Team they also cover Cowork. Claude Code's /usage screen shows them below your limits."
+      ],
+      [
+        "Who sets the spend limit on a work account?",
+        "An admin. On Team, admins set an organization limit and, where available, per-member limits. Enterprise adds limits by seat tier and group, and on usage-based Enterprise, billing managers can set them too."
+      ],
+      [
+        "What happens when I reach the cap?",
+        "On Team and Enterprise, you can't use Claude, Cowork or Claude Code again until the next billing period, or until an admin raises the limit. On Pro and Max, you can raise your own cap in Settings > Usage."
+      ],
+      [
+        "Can AI Usage Menu show my usage credits?",
+        "Yes, since version 1.4.0. On a work account with only a cap, the menu bar shows the dollars spent and the Dock draws one ring for the cap. On Pro or Max with credits on, the window adds a Usage credits row under your limits."
+      ],
+      [
+        "Does checking my usage credits cost anything?",
+        "No. AI Usage Menu reads the figures Claude Code saves when /usage runs, and /usage doesn't send a prompt to a model, so it doesn't spend credits or count toward a limit."
+      ]
+    ],
+    "steps": [
+      "Open Settings > Usage in Claude, or run /usage in Claude Code.",
+      "Turn on usage credits and set a monthly cap, or ask an admin on a work account.",
+      "Install AI Usage Menu to see dollars spent against the cap in your menu bar and Dock."
+    ],
+    "sections": [
+      [
+        "What usage credits are",
+        "Usage credits are pay-as-you-go billing for Claude plans. When you use up a session or weekly limit, requests switch to credits instead of stopping. They cover Claude chats and Claude Code in the terminal."
+      ],
+      [
+        "What they cost",
+        "Credits are billed at standard API rates, per token, for the model you use. Anthropic adds a 1.1 times multiplier for US-only inference on newer models, and credits you buy expire 12 months after purchase."
+      ],
+      [
+        "The monthly cap",
+        "On Pro, Max and Ultra you set the cap in Settings > Usage with Adjust limit, or set it to unlimited. On Team and Enterprise, an admin sets it for the organization, and often for each member."
+      ],
+      [
+        "At the cap",
+        "On Team and Enterprise, Claude, Cowork and Claude Code stop until the next billing period or until an admin raises the limit. You'll want to see it coming."
+      ],
+      [
+        "How to check your Claude usage credits",
+        "In Claude, open Settings > Usage. The usage credits section shows whether credits are on, what you've spent this month and your cap. In Claude Code, run /usage. Below the session and weekly rows it prints a Usage credits bar with the percent used, the dollars spent against your cap and the date the cap resets, for example $179.60 of $2,000.00 spent, resets Jan 1. If credits are off, the same spot says so. On a work account, your admin sees every member's month-to-date spend in Organization settings > Usage, and you see only your own. Both screens are snapshots: you have to open them again to see the number move, which is easy to forget in the middle of a long Claude Code task."
+      ],
+      [
+        "Claude usage credits on work and enterprise accounts",
+        "Work accounts come in two shapes. On Team and seat-based Enterprise, each seat has its own session and weekly limits, and usage credits start once a member uses those up. On usage-based Enterprise there is no included allowance: Anthropic bills every token at API rates from the first one, and admins set spend limits for the organization and for each person. A user can't go past their own limit or the organization's, whichever is lower. In Claude Code, an account like this shows no session or weekly rows at all, only the usage credits bar. That's the case people tend to miss: there is no 5-hour clock to watch, only a monthly budget that someone else set."
+      ],
+      [
+        "Track usage credits in your menu bar",
+        "AI Usage Menu reads the same figures Claude Code saves when /usage runs, in one field of ~/.claude.json, so it never asks for a cookie, an API key or a sign-in. On a work account that runs on a cap, the menu bar shows the dollars spent, such as $180, and the Dock draws one ring that fills as you spend, with the cap underneath. Prefer a percent? Settings has a $ or % choice once a usage credits account is found. On Pro or Max with credits turned on, the menu bar keeps your session or weekly number and the window adds a Usage credits row under your limits. Alerts work the same way as for limits: at the levels you pick, you get a notification such as Usage credits: $1,500.00 of $2,000.00 spent (75%). A pace line says whether you'll reach the cap before it resets."
+      ],
+      [
+        "Claude extra usage and the extra usage limit",
+        "Claude extra usage is the same feature under its Enterprise name. Turning on extra usage in Organization settings > Usage lets members keep working past their seat limits at API rates. The extra usage limit is the monthly cap on that spend, set for the organization, a seat tier, a group or a member. When a member reaches it, Claude stops for them until the next billing period or until the limit goes up. If your Claude Code shows Usage credits rather than extra usage, it's the same number."
+      ],
+      [
+        "Is a spend cap better than a plan limit?",
+        "They answer different questions. A plan limit says how much of a fixed allowance you have used in the last five hours or this week, and it refills on its own. A spend cap says how much money has gone out this month, and it only refills at the next billing period or when someone raises it. Heavy Claude Code work, such as long agent runs with large contexts, moves a dollar cap much faster than chat does, because each request is billed by its tokens. That makes the pace line more useful on a cap than on a session: it tells you on day ten whether the month's budget will last to day thirty."
+      ]
+    ],
+    "sources": [
+      [
+        "Anthropic: Use usage credits on paid Claude plans",
+        "https://support.claude.com/articles/12429409"
+      ],
+      [
+        "Anthropic: Manage usage credits for Team and seat-based Enterprise plans",
+        "https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans"
+      ],
+      [
+        "Anthropic: Usage-based Enterprise billing",
+        "https://support.claude.com/en/articles/11526368"
+      ],
+      [
+        "Anthropic: Claude pricing",
+        "https://www.claude.com/pricing"
+      ]
+    ],
+    "keywords": [
+      "claude usage credits",
+      "claude extra usage",
+      "claude code usage credits",
+      "claude enterprise usage limits",
+      "claude enterprise usage",
+      "claude spend limit",
+      "claude extra usage limit",
+      "claude usage based billing"
     ]
   }
 }

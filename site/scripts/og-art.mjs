@@ -19,6 +19,7 @@ const headline = {
   'antigravity-usage-limits': 'Antigravity usage limits, explained.',
   'antigravity-cli': 'The Antigravity CLI, explained.',
   'antigravity-pricing': 'Antigravity pricing, explained.',
+  'claude-usage-credits': 'Claude usage credits, tracked.',
   'claude-pro-limits': 'Claude Pro limits, compared.',
   'claude-code-vs-codex-vs-antigravity': 'Claude Code, Codex and Antigravity limits.',
   'open-source': 'Open source. Read every line.',

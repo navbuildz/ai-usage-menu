@@ -138,6 +138,7 @@ struct DisplaySettings: View {
                     Text("Left").tag(true)
                 }.labelsHidden().pickerStyle(.segmented).frame(width: 160)
             }
+            creditsRow
             row("Refresh frequency") {
                 Picker("Refresh frequency", selection: $preferences.options.refreshMinutes) {
                     ForEach([2,5,10,15,30], id: \.self) { Text($0 == 5 ? "5 minutes (recommended)" : "\($0) minutes").tag($0) }
@@ -152,37 +153,7 @@ struct DisplaySettings: View {
                     })).labelsHidden()
                 }
             }
-            if let claude = store.providers.compactMap({ $0 as? ClaudeCodeProvider }).first {
-                sectionLabel("Claude Code executable")
-                Text(claudePath.isEmpty ? (detectedPath.isEmpty ? "Auto-detect" : detectedPath) : claudePath)
-                    .font(.caption).textSelection(.enabled).padding(.vertical, 6)
-                    .task(id: claudePath) { detectedPath = await claude.resolve()?.path ?? "" }
-                HStack {
-                    Button("Browse…") {
-                        let panel = NSOpenPanel()
-                        panel.canChooseDirectories = false
-                        panel.treatsFilePackagesAsDirectories = true
-                        if panel.runModal() == .OK, let path = panel.url?.path {
-                            if LocalCommand.isRunnable(path) { claudePath = path; testResult = "" }
-                            else { testResult = "Choose the claude command-line tool, not an app." }
-                        }
-                    }
-                    if !claudePath.isEmpty { Button("Use Auto") { claudePath = ""; testResult = "" } }
-                    Button(testing ? "Testing…" : "Test") {
-                        testing = true
-                        Task {
-                            // Goes through the store so it never runs alongside a scheduled read.
-                            if let result = await store.read(claude) {
-                                testResult = result.state == .ready ? "Read succeeded: " + String(result.limits.count) + " usage windows." : result.state.detectionLabel
-                            } else {
-                                testResult = "A read is already running. Try again in a moment."
-                            }
-                            testing = false
-                        }
-                    }.disabled(testing)
-                }
-                if !testResult.isEmpty { Text(testResult).font(.caption).padding(.top, 5) }
-            }
+            claudeSection
             sectionLabel("Health thresholds")
             ThresholdBar(thresholds: $preferences.options.thresholds).padding(.vertical, 10)
             threshold("Amber", value: $preferences.options.thresholds.amber, range: 1...(preferences.options.thresholds.red - 1))
@@ -340,7 +311,7 @@ struct DisplaySettings: View {
             ForEach(keys, id: \.self) { key in
                 let value = store.menuValue(key, options: preferences.options)
                 let pair = preferences.options.twoMenuNumbers && preferences.options.showPercent ? store.menuPair(key, options: preferences.options) : nil
-                let visual = MenuItemVisual(value: value, pair: pair, countdown: pair == nil ? store.menuCountdown(value, options: preferences.options) : nil, provider: store.providers.first { $0.id == key }, options: preferences.options, appearance: appearance)
+                let visual = MenuItemVisual(value: value, pair: pair, countdown: pair == nil ? store.menuCountdown(value, options: preferences.options) : nil, provider: store.providers.first { $0.id == key }, options: preferences.options, appearance: appearance, spend: store.spendCap(for: value))
                 HStack(spacing: 3) {
                     if let image = visual.image {
                         Image(nsImage: image).renderingMode(image.isTemplate ? .template : .original)
@@ -353,6 +324,81 @@ struct DisplaySettings: View {
         }
         .foregroundStyle(ink).padding(.horizontal, 10).frame(height: 24).fixedSize()
         .background(dark ? Color(white: 0.16) : Color(white: 0.93), in: RoundedRectangle(cornerRadius: 6))
+    }
+
+    // Split out of `general` so older Swift compilers (CI's Xcode 16.4) can type-check it in time.
+    @ViewBuilder private var creditsRow: some View {
+        if store.snapshots.values.contains(where: { $0.usageCredits != nil }) {
+            // Only accounts with usage credits have money to show (Nav, 2026-12-07).
+            row("Show usage credits as") {
+                Picker("Show usage credits as", selection: $preferences.options.creditsInDollars) {
+                    Text("$").tag(true)
+                    Text("%").tag(false)
+                }.labelsHidden().pickerStyle(.segmented).frame(width: 160)
+            }
+        }
+    }
+
+    @ViewBuilder private var claudeSection: some View {
+        if let claude = store.providers.compactMap({ $0 as? ClaudeCodeProvider }).first {
+            sectionLabel("Claude Code")
+            row("Plan") {
+                Text(planName(store.snapshots[claude.id])).foregroundStyle(Color("textSecondary"))
+            }
+            Text(claudePath.isEmpty ? (detectedPath.isEmpty ? "Auto-detect" : detectedPath) : claudePath)
+                .font(.caption).textSelection(.enabled).padding(.vertical, 6)
+                .task(id: claudePath) { detectedPath = await claude.resolve()?.path ?? "" }
+            HStack {
+                Button("Browse…") {
+                    let panel = NSOpenPanel()
+                    panel.canChooseDirectories = false
+                    panel.treatsFilePackagesAsDirectories = true
+                    if panel.runModal() == .OK, let path = panel.url?.path {
+                        if LocalCommand.isRunnable(path) { claudePath = path; testResult = "" }
+                        else { testResult = "Choose the claude command-line tool, not an app." }
+                    }
+                }
+                if !claudePath.isEmpty { Button("Use Auto") { claudePath = ""; testResult = "" } }
+                Button(testing ? "Checking…" : "Check again") {
+                    testing = true
+                    Task {
+                        // Goes through the store so it never runs alongside a scheduled read.
+                        let result = await store.read(claude)
+                        testResult = result.map(Self.checkSummary) ?? "A read is already running. Try again in a moment."
+                        testing = false
+                    }
+                }.disabled(testing)
+            }
+            if !testResult.isEmpty { Text(testResult).font(.caption).padding(.top, 5) }
+        }
+    }
+
+    /// What "Check again" reports for a fresh Claude read.
+    static func checkSummary(_ result: ProviderSnapshot) -> String {
+        if let cap = result.spendCap {
+            return "Usage credits: \(cap.full(cap.spent)) of \(cap.full(cap.cap)) spent."
+        }
+        var hasPlan = result.state == .ready
+        if case .limitReached = result.state { hasPlan = true }
+        guard hasPlan else { return result.state.detectionLabel }
+        let windows = result.limits.filter { $0.spend == nil }.count
+        var text = "Subscription: \(windows) usage windows"
+        if let cap = result.usageCredits {
+            text += ", plus usage credits (\(cap.full(cap.spent)) of \(cap.full(cap.cap)))"
+        }
+        return text + "."
+    }
+
+    /// What kind of Claude account the last read found. "Check again" below reads it afresh.
+    private func planName(_ snapshot: ProviderSnapshot?) -> String {
+        guard let snapshot else { return "Checking…" }
+        if snapshot.spendCap != nil { return "Usage credits" }
+        switch snapshot.state {
+        case .ready, .limitReached: return snapshot.usageCredits == nil ? "Subscription" : "Subscription with usage credits"
+        case .nonSubscription: return "API key or cloud provider"
+        case .noLimits: return "No limits"
+        default: return snapshot.state.detectionLabel
+        }
     }
 
     private var dockPreview: DockSnapshot {

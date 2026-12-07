@@ -229,3 +229,182 @@ final class ProviderTests: XCTestCase {
         }
     }
 }
+
+// Work and enterprise accounts: no session or weekly limits, usage credits with a dollar cap (2026-12-07).
+extension ProviderTests {
+    /// Nav's work laptop, 2026-12-07: a plan with a breakdown but no limits.
+    static let enterpriseUsage = """
+    You are currently using your subscription to power your Claude Code usage
+
+    What's contributing to your usage?
+    Approximate · sessions on this machine only · shares overlap
+
+    Last 24h · 146 requests · 2 sessions
+      76%  Start fresh when you switch tasks · run /clear
+      Top plugins: chiron-second-brain 12%
+    """
+
+    func testEnterprisePlanWithoutLimitsIsNotAnError() {
+        let snapshot = ClaudeParser.parse(Self.enterpriseUsage, now: now)
+        XCTAssertEqual(snapshot.state, .noLimits)
+        XCTAssertTrue(snapshot.limits.isEmpty)
+        XCTAssertFalse(snapshot.state.isProblem)
+        XCTAssertEqual(snapshot.state.detectionLabel, "No limits on this plan")
+        // A Pro or Max reading that loses its limits for a read or two keeps showing them.
+        let plan = ProviderSnapshot(limits: [.init(label: "Current session", usedPercent: 40, resetsAt: nil, windowMinutes: nil, source: "Claude Code")], asOf: now, state: .ready)
+        let once = try? XCTUnwrap(plan.keepingReading(after: snapshot))
+        XCTAssertEqual(once?.failedReads, 1)
+        var twice = plan; twice.failedReads = 2
+        XCTAssertNil(twice.keepingReading(after: snapshot), "the third in a row is believed")
+    }
+
+    func testCreditsFromTheSpendBlock() throws {
+        let json = #"{"cachedUsageUtilization":{"fetchedAtMs":1796670980240,"utilization":{"five_hour":null,"seven_day":null,"#
+            + #""spend":{"used":{"amount_minor":17952,"currency":"USD","exponent":2},"limit":{"amount_minor":200000,"currency":"USD","exponent":2},"enabled":true}}}}"#
+        let cache = try XCTUnwrap(ClaudeUsageCache.decode(Data(json.utf8)))
+        let cap = try XCTUnwrap(cache.spend)
+        XCTAssertEqual(cap.spent, 179.52, accuracy: 0.001)
+        XCTAssertEqual(cap.cap, 2000)
+        XCTAssertEqual(cap.percent, 8.976, accuracy: 0.001)
+        XCTAssertNil(cache.session)
+    }
+
+    /// The real cache from Nav's work laptop, 2026-12-07 (usage numbers only, no account ids).
+    func testRealWorkAccountCreditsCache() throws {
+        let data = try Data(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: "claude-credits-cache", withExtension: "json")))
+        let cache = try XCTUnwrap(ClaudeUsageCache.decode(data))
+        let cap = try XCTUnwrap(cache.spend)
+        XCTAssertNil(cache.session)
+        XCTAssertNil(cache.weekly)
+        XCTAssertEqual(cap.spent, 179.60, accuracy: 0.001)
+        XCTAssertEqual(cap.cap, 2000)
+        XCTAssertEqual(cap.currency, "USD")
+        XCTAssertNil(cache.spendResetsAt, "the cache has no reset; the window falls back to the first of next month")
+        XCTAssertEqual(cap.shown(left: false), "$180")
+        XCTAssertEqual(cap.shown(left: true), "$1.8k")
+        XCTAssertEqual(cap.full(cap.spent), "$179.60")
+        // Without the limit object, the cap still comes from extra_usage.
+        let text = try XCTUnwrap(String(data: data, encoding: .utf8))
+            .replacingOccurrences(of: #""limit":{"amount_minor":200000,"currency":"USD","exponent":2},"#, with: "")
+        XCTAssertEqual(ClaudeUsageCache.decode(Data(text.utf8))?.spend?.cap, 2000)
+    }
+
+    /// A Pro or Max plan with usage credits on: the credits are one more row, and the menu bar, Dock
+    /// and plan label stay on the plan limits.
+    @MainActor func testPlanWithCreditsRow() throws {
+        struct Claude: Provider { let id = "claude"; let displayName = "Claude"; let glyph = "provider-claude-code"; func isAvailable() async -> Bool { true }; func read() async -> ProviderSnapshot { .init(asOf: .now, state: .ready) } }
+        let cap = SpendCap(spent: 50, cap: 100, currency: "USD")
+        let snapshot = ProviderSnapshot(limits: [
+            .init(label: "Current session", usedPercent: 20, resetsAt: nil, windowMinutes: nil, source: "Claude Code"),
+            .init(label: "Current week (all models)", usedPercent: 30, resetsAt: nil, windowMinutes: nil, source: "Claude Code"),
+            ClaudeUsageCache.creditsWindow(cap, resetsAt: nil, now: .now)], asOf: .now, state: .ready)
+        XCTAssertNil(snapshot.spendCap)
+        XCTAssertEqual(snapshot.usageCredits, cap)
+        XCTAssertEqual(snapshot.onboardingStatus, "Plan: subscription")
+        let snapshots = ["claude": snapshot]
+        XCTAssertEqual(Indicator.select(providers: [Claude()], snapshots: snapshots, window: .session, at: .now).percent, 20)
+        XCTAssertEqual(Indicator.select(providers: [Claude()], snapshots: snapshots, window: .weekly, at: .now).percent, 30)
+        let dock = DockSnapshot.resolve(providers: [Claude()], snapshots: snapshots, options: DisplayOptions(), now: .now)
+        XCTAssertNil(dock.spend)
+        XCTAssertEqual(dock.session, 20)
+        XCTAssertEqual(dock.weekly, 30)
+        var ledger: [String: Double] = [:]
+        let reset = Date().addingTimeInterval(86_400 * 10)
+        let notes = AppServices.notices(for: snapshot.limits[2], providerID: "claude", reset: reset, now: .now, thresholds: [50, 90], resetsEnabled: false, ledger: &ledger)
+        XCTAssertEqual(notes.map(\.body), ["Usage credits: $50.00 of $100.00 spent (50%)."])
+    }
+
+    func testCreditsFromExtraUsage() throws {
+        let json = #"{"cachedUsageUtilization":{"fetchedAtMs":1796670980240,"utilization":{"five_hour":null,"seven_day":null,"#
+            + #""spend":{"used":{"amount_minor":17952,"currency":"USD","exponent":2},"limit":null,"enabled":true},"#
+            + #""extra_usage":{"is_enabled":true,"monthly_limit":200000,"used_credits":17952,"currency":"USD","decimal_places":2}}}}"#
+        let cap = try XCTUnwrap(ClaudeUsageCache.decode(Data(json.utf8))?.spend)
+        XCTAssertEqual(cap.spent, 179.52, accuracy: 0.001)
+        XCTAssertEqual(cap.cap, 2000)
+    }
+
+    func testCreditsOffMeansNoCap() throws {
+        // This Mac's own cache on 2026-12-07: a Max plan with credits turned off.
+        let json = #"{"cachedUsageUtilization":{"fetchedAtMs":1796670980240,"utilization":{"five_hour":{"utilization":18,"resets_at":"2026-12-07T19:40:00.055294+00:00"},"seven_day":null,"#
+            + #""spend":{"used":{"amount_minor":0,"currency":"USD","exponent":2},"limit":null,"enabled":false,"cap":null},"#
+            + #""extra_usage":{"is_enabled":false,"monthly_limit":null,"used_credits":null,"currency":null,"decimal_places":null}}}}"#
+        let cache = try XCTUnwrap(ClaudeUsageCache.decode(Data(json.utf8)))
+        XCTAssertNil(cache.spend)
+        XCTAssertEqual(cache.session?.percent, 18)
+    }
+
+    func testAStrangeCreditsBlockKeepsTheLimits() throws {
+        let json = #"{"cachedUsageUtilization":{"fetchedAtMs":1796670980240,"utilization":{"five_hour":{"utilization":18},"seven_day":null,"spend":"new shape","extra_usage":[1,2]}}}"#
+        let cache = try XCTUnwrap(ClaudeUsageCache.decode(Data(json.utf8)))
+        XCTAssertEqual(cache.session?.percent, 18)
+        XCTAssertNil(cache.spend)
+    }
+
+    func testCreditsWindowAndMoney() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        let dec5 = ISO8601DateFormatter().date(from: "2026-12-05T18:00:00Z")!
+        let cap = SpendCap(spent: 179.52, cap: 2000, currency: "USD")
+        let window = ClaudeUsageCache.creditsWindow(cap, resetsAt: nil, now: dec5, calendar: calendar)
+        XCTAssertEqual(window.resetsAt, ISO8601DateFormatter().date(from: "2027-01-01T08:00:00Z"))
+        XCTAssertEqual(window.lengthMinutes, 31 * 24 * 60)
+        XCTAssertEqual(window.usedPercent ?? 0, 8.976, accuracy: 0.001)
+        XCTAssertEqual(cap.shown(left: false), "$180")
+        XCTAssertEqual(cap.shown(left: true), "$1.8k")
+        XCTAssertEqual(cap.short(2000), "$2k")
+        XCTAssertEqual(cap.short(12_400), "$12k")
+        XCTAssertEqual(cap.short(999.6), "$1k")
+        XCTAssertEqual(cap.full(179.52), "$179.52")
+        XCTAssertEqual(cap.full(2000), "$2,000.00")
+        // A credits reading survives a relaunch with its money.
+        let snapshot = ProviderSnapshot(limits: [window], details: [], asOf: dec5, state: .ready)
+        let restored = try XCTUnwrap(SavedReading(snapshot)).snapshot
+        XCTAssertEqual(restored.spendCap, cap)
+    }
+
+    @MainActor func testCreditsInTheMenuBarAndDock() throws {
+        struct Claude: Provider { let id = "claude"; let displayName = "Claude"; let glyph = "provider-claude-code"; func isAvailable() async -> Bool { true }; func read() async -> ProviderSnapshot { .init(asOf: .now, state: .ready) } }
+        let cap = SpendCap(spent: 179.52, cap: 2000, currency: "USD")
+        let window = ClaudeUsageCache.creditsWindow(cap, resetsAt: nil, now: .now)
+        let snapshots = ["claude": ProviderSnapshot(limits: [window], details: [], asOf: .now, state: .ready)]
+        var options = DisplayOptions()
+        for choice in [WindowChoice.session, .weekly] {
+            options.menuWindow = choice
+            let value = Indicator.select(providers: [Claude()], snapshots: snapshots, window: choice, at: .now)
+            XCTAssertEqual(value.percent ?? 0, 8.976, accuracy: 0.001, "credits stand for \(choice)")
+        }
+        let appearance = NSAppearance(named: .darkAqua)!
+        let value = Indicator.value(cap.percent, "provider-claude-code")
+        XCTAssertEqual(MenuItemVisual(value: value, provider: nil, options: options, appearance: appearance, spend: cap).title, "$180")
+        XCTAssertEqual(MenuItemVisual(value: value, provider: nil, options: options, appearance: appearance, spend: cap).usageDescription, "$179.52 of $2,000.00 spent")
+        options.dockRingsCountDown = true
+        XCTAssertEqual(MenuItemVisual(value: value, provider: nil, options: options, appearance: appearance, spend: cap).title, "$1.8k")
+        options.creditsInDollars = false
+        options.dockRingsCountDown = false
+        XCTAssertEqual(MenuItemVisual(value: value, provider: nil, options: options, appearance: appearance, spend: cap).title, "9%")
+        options.creditsInDollars = true
+        options.twoDockNumbers = true
+        let dock = DockSnapshot.resolve(providers: [Claude()], snapshots: snapshots, options: options, now: .now)
+        XCTAssertEqual(dock.spend, cap)
+        XCTAssertNil(dock.weekly)
+        XCTAssertFalse(dock.twoNumbers)
+        XCTAssertEqual(dock.session ?? 0, 8.976, accuracy: 0.001)
+        // Two menu numbers fall back to one: a credits account has a single cap.
+        options.twoMenuNumbers = true
+        let pairSnapshot = DockSnapshot.resolve(providers: [Claude()], snapshots: snapshots, options: options, now: .now)
+        let paired = MenuItemVisual(value: value, pair: pairSnapshot, provider: nil, options: options, appearance: appearance, spend: cap)
+        XCTAssertEqual(paired.title, "$180")
+        XCTAssertNotNil(DockIconRenderer.image(for: dock, size: 256))
+        guard ProcessInfo.processInfo.environment["RECORD_PANEL"] == "1" else { return }
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let folder = root.appendingPathComponent("handoff/screenshots/credits")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for (name, left, dollars, light) in [("used", false, true, false), ("left", true, true, false), ("percent", false, false, false), ("used-light", false, true, true)] {
+            var icon = dock
+            icon.countsDown = left; icon.dollars = dollars; icon.light = light
+            let image = DockIconRenderer.image(for: icon, size: 256)
+            let rep = try XCTUnwrap(image.representations.first as? NSBitmapImageRep)
+            try XCTUnwrap(rep.representation(using: .png, properties: [:])).write(to: folder.appendingPathComponent("dock-\(name).png"))
+        }
+    }
+}

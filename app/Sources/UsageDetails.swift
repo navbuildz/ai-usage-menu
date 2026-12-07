@@ -173,9 +173,13 @@ struct ProviderMessage: View {
                          body: "Open Terminal, run the command below and sign in with your plan. Then check again.", action: "Check again", command: isClaude ? (snapshot.rawText ?? "claude auth login") : provider.id == "antigravity" ? "agy" : "codex login")
         case .nonSubscription:
             return .init(icon: "gauge.with.dots.needle.0percent", tint: "textSecondary", title: "No plan limits to show",
-                         body: isClaude ? "This Claude Code is signed in with an API key or a cloud provider, which bills per token and has no session or weekly limits. AI Usage Menu shows Claude Pro, Max and Team limits."
+                         body: isClaude ? "This Claude Code is signed in with an API key or a cloud provider, which bills per token and has no session or weekly limits. AI Usage Menu shows plan limits and usage credits caps."
                                         : "Codex is signed in with an API key, which has no plan limits. AI Usage Menu shows ChatGPT plan limits.",
                          action: "Check again", details: snapshot.rawText)
+        case .noLimits where isClaude:
+            return .init(icon: "gauge.with.dots.needle.0percent", tint: "textSecondary", title: "No limits on this plan",
+                         body: "Your Claude plan has no session or weekly limits, and Claude Code reports no usage credits cap. If your plan changes, check again.",
+                         action: "Check again")
         case .noSessions, .noLimits:
             return .init(icon: "clock", tint: "textSecondary", title: snapshot.state == .noSessions ? "No Codex sessions yet" : "No usage reading yet",
                          body: "Use Codex on this Mac. Your limits appear here after its next session.", action: "Check again")

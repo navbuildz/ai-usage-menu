@@ -56,6 +56,12 @@ extension UsageStore {
             ?? DockSnapshot.timeLeft(snapshots[provider.id], window == .weekly ? .session : .weekly, weeklyModel: options.menuWeeklyModel, at: .now)
     }
 
+    /// The spend cap behind a menu bar number, when that number is a credits account's.
+    func spendCap(for value: Indicator) -> SpendCap? {
+        guard case let .value(_, glyph) = value, let provider = enabled.first(where: { $0.glyph == glyph }) else { return nil }
+        return snapshots[provider.id]?.spendCap
+    }
+
     func menuPair(_ key: String, options: DisplayOptions) -> DockSnapshot {
         var selection = options
         selection.dockProvider = key == "auto" ? options.menuProvider : key
@@ -78,9 +84,15 @@ struct MenuItemVisual {
 
     var usageDescription: String?
 
-    init(value: Indicator, pair: DockSnapshot? = nil, countdown: TimeInterval? = nil, provider: (any Provider)?, options: DisplayOptions, appearance: NSAppearance) {
+    init(value: Indicator, pair: DockSnapshot? = nil, countdown: TimeInterval? = nil, provider: (any Provider)?, options: DisplayOptions, appearance: NSAppearance, spend: SpendCap? = nil) {
         let left = options.showsLeft
-        let singleTitle = value.percent.flatMap { options.showPercent ? (countdown.map(DockSnapshot.countdown) ?? $0.shown(left: left) + "%") : nil } ?? (value == .warning ? "⚠" : "")
+        // A credits account shows money ("$180", or "$1.8k" left) unless Settings asks for a percent.
+        let money = options.creditsInDollars ? (spend ?? pair?.spend) : nil
+        var singleTitle = value.percent.flatMap { options.showPercent ? (countdown.map(DockSnapshot.countdown) ?? $0.shown(left: left) + "%") : nil } ?? (value == .warning ? "⚠" : "")
+        if let money, value.percent != nil, options.showPercent {
+            singleTitle = money.shown(left: left)
+            usageDescription = left ? money.full(money.left) + " of " + money.full(money.cap) + " left" : money.full(money.spent) + " of " + money.full(money.cap) + " spent"
+        }
         if let countdown, options.showPercent { usageDescription = "limit reached, resets in " + DockSnapshot.countdown(countdown) }
         let ink = value.percent.map { options.thresholds.color($0) }
         iconTint = provider != nil && !options.showPercent ? ink : nil
@@ -93,7 +105,7 @@ struct MenuItemVisual {
             symbol?.size = .init(width: 18, height: 18)
             symbol?.isTemplate = true
         }
-        guard let pair, pair.session != nil || pair.weekly != nil else {
+        guard let pair, pair.spend == nil, pair.session != nil || pair.weekly != nil else {
             title = singleTitle
             image = symbol
             return

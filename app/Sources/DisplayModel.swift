@@ -89,6 +89,9 @@ struct DisplayOptions: Equatable, Codable {
     /// old Dock-only name so a saved choice carries over. Colors, alerts and countdowns stay usage based.
     var dockRingsCountDown = false
     var showsLeft: Bool { dockRingsCountDown }
+    /// On an account with usage credits, show money ($180) instead of a percent (9%) in the menu bar,
+    /// Dock and window. Only offered in Settings when such an account is found (Nav, 2026-12-07).
+    var creditsInDollars = true
     var dockTheme = AppTheme.system
     var theme = AppTheme.system
     var refreshMinutes = 5
@@ -111,6 +114,7 @@ struct DisplayOptions: Equatable, Codable {
         menuWeeklyModel = try fields.decodeIfPresent(String.self, forKey: .menuWeeklyModel) ?? ""
         dockWeeklyModel = try fields.decodeIfPresent(String.self, forKey: .dockWeeklyModel) ?? ""
         dockRingsCountDown = try fields.decodeIfPresent(Bool.self, forKey: .dockRingsCountDown) ?? false
+        creditsInDollars = try fields.decodeIfPresent(Bool.self, forKey: .creditsInDollars) ?? true
         dockTheme = try fields.decodeIfPresent(AppTheme.self, forKey: .dockTheme) ?? .system
         theme = try fields.decodeIfPresent(AppTheme.self, forKey: .theme) ?? .system
         refreshMinutes = try fields.decodeIfPresent(Int.self, forKey: .refreshMinutes) ?? 5
@@ -157,6 +161,8 @@ enum Indicator: Equatable {
                     let model = snapshot.limits.filter { $0.weeklyModel?.lowercased() == weeklyModel.lowercased() }
                     if !model.isEmpty { limits = model }
                 }
+                // A credits account has one limit, the spend cap; it stands for any window choice.
+                if limits.isEmpty { limits = snapshot.limits.filter { $0.spend != nil } }
                 for limit in limits {
                     if let p = limit.percent(at: now), p > (best.percent ?? -1) { best = .value(p, provider.glyph) }
                 }
