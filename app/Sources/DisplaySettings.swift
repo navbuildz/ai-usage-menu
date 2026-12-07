@@ -138,15 +138,7 @@ struct DisplaySettings: View {
                     Text("Left").tag(true)
                 }.labelsHidden().pickerStyle(.segmented).frame(width: 160)
             }
-            if store.snapshots.values.contains(where: { $0.usageCredits != nil }) {
-                // Only credits accounts have money to show (Nav, 2026-12-07).
-                row("Show usage credits as") {
-                    Picker("Show usage credits as", selection: $preferences.options.creditsInDollars) {
-                        Text("$").tag(true)
-                        Text("%").tag(false)
-                    }.labelsHidden().pickerStyle(.segmented).frame(width: 160)
-                }
-            }
+            creditsRow
             row("Refresh frequency") {
                 Picker("Refresh frequency", selection: $preferences.options.refreshMinutes) {
                     ForEach([2,5,10,15,30], id: \.self) { Text($0 == 5 ? "5 minutes (recommended)" : "\($0) minutes").tag($0) }
@@ -161,47 +153,7 @@ struct DisplaySettings: View {
                     })).labelsHidden()
                 }
             }
-            if let claude = store.providers.compactMap({ $0 as? ClaudeCodeProvider }).first {
-                sectionLabel("Claude Code")
-                row("Plan") {
-                    Text(planName(store.snapshots[claude.id])).foregroundStyle(Color("textSecondary"))
-                }
-                Text(claudePath.isEmpty ? (detectedPath.isEmpty ? "Auto-detect" : detectedPath) : claudePath)
-                    .font(.caption).textSelection(.enabled).padding(.vertical, 6)
-                    .task(id: claudePath) { detectedPath = await claude.resolve()?.path ?? "" }
-                HStack {
-                    Button("Browse…") {
-                        let panel = NSOpenPanel()
-                        panel.canChooseDirectories = false
-                        panel.treatsFilePackagesAsDirectories = true
-                        if panel.runModal() == .OK, let path = panel.url?.path {
-                            if LocalCommand.isRunnable(path) { claudePath = path; testResult = "" }
-                            else { testResult = "Choose the claude command-line tool, not an app." }
-                        }
-                    }
-                    if !claudePath.isEmpty { Button("Use Auto") { claudePath = ""; testResult = "" } }
-                    Button(testing ? "Checking…" : "Check again") {
-                        testing = true
-                        Task {
-                            // Goes through the store so it never runs alongside a scheduled read.
-                            if let result = await store.read(claude) {
-                                if let cap = result.spendCap {
-                                    testResult = "Usage credits: " + cap.full(cap.spent) + " of " + cap.full(cap.cap) + " spent."
-                                } else if result.state == .ready || { if case .limitReached = result.state { return true }; return false }() {
-                                    let plan = result.limits.filter { $0.spend == nil }.count
-                                    testResult = "Subscription: " + String(plan) + " usage windows" + (result.usageCredits.map { ", plus usage credits (" + $0.full($0.spent) + " of " + $0.full($0.cap) + ")" } ?? "") + "."
-                                } else {
-                                    testResult = result.state.detectionLabel
-                                }
-                            } else {
-                                testResult = "A read is already running. Try again in a moment."
-                            }
-                            testing = false
-                        }
-                    }.disabled(testing)
-                }
-                if !testResult.isEmpty { Text(testResult).font(.caption).padding(.top, 5) }
-            }
+            claudeSection
             sectionLabel("Health thresholds")
             ThresholdBar(thresholds: $preferences.options.thresholds).padding(.vertical, 10)
             threshold("Amber", value: $preferences.options.thresholds.amber, range: 1...(preferences.options.thresholds.red - 1))
@@ -372,6 +324,63 @@ struct DisplaySettings: View {
         }
         .foregroundStyle(ink).padding(.horizontal, 10).frame(height: 24).fixedSize()
         .background(dark ? Color(white: 0.16) : Color(white: 0.93), in: RoundedRectangle(cornerRadius: 6))
+    }
+
+    // Split out of `general` so older Swift compilers (CI's Xcode 16.4) can type-check it in time.
+    @ViewBuilder private var creditsRow: some View {
+        if store.snapshots.values.contains(where: { $0.usageCredits != nil }) {
+            // Only accounts with usage credits have money to show (Nav, 2026-12-07).
+            row("Show usage credits as") {
+                Picker("Show usage credits as", selection: $preferences.options.creditsInDollars) {
+                    Text("$").tag(true)
+                    Text("%").tag(false)
+                }.labelsHidden().pickerStyle(.segmented).frame(width: 160)
+            }
+        }
+    }
+
+    @ViewBuilder private var claudeSection: some View {
+        if let claude = store.providers.compactMap({ $0 as? ClaudeCodeProvider }).first {
+            sectionLabel("Claude Code")
+            row("Plan") {
+                Text(planName(store.snapshots[claude.id])).foregroundStyle(Color("textSecondary"))
+            }
+            Text(claudePath.isEmpty ? (detectedPath.isEmpty ? "Auto-detect" : detectedPath) : claudePath)
+                .font(.caption).textSelection(.enabled).padding(.vertical, 6)
+                .task(id: claudePath) { detectedPath = await claude.resolve()?.path ?? "" }
+            HStack {
+                Button("Browse…") {
+                    let panel = NSOpenPanel()
+                    panel.canChooseDirectories = false
+                    panel.treatsFilePackagesAsDirectories = true
+                    if panel.runModal() == .OK, let path = panel.url?.path {
+                        if LocalCommand.isRunnable(path) { claudePath = path; testResult = "" }
+                        else { testResult = "Choose the claude command-line tool, not an app." }
+                    }
+                }
+                if !claudePath.isEmpty { Button("Use Auto") { claudePath = ""; testResult = "" } }
+                Button(testing ? "Checking…" : "Check again") {
+                    testing = true
+                    Task {
+                        // Goes through the store so it never runs alongside a scheduled read.
+                        if let result = await store.read(claude) {
+                            if let cap = result.spendCap {
+                                testResult = "Usage credits: " + cap.full(cap.spent) + " of " + cap.full(cap.cap) + " spent."
+                            } else if result.state == .ready || { if case .limitReached = result.state { return true }; return false }() {
+                                let plan = result.limits.filter { $0.spend == nil }.count
+                                testResult = "Subscription: " + String(plan) + " usage windows" + (result.usageCredits.map { ", plus usage credits (" + $0.full($0.spent) + " of " + $0.full($0.cap) + ")" } ?? "") + "."
+                            } else {
+                                testResult = result.state.detectionLabel
+                            }
+                        } else {
+                            testResult = "A read is already running. Try again in a moment."
+                        }
+                        testing = false
+                    }
+                }.disabled(testing)
+            }
+            if !testResult.isEmpty { Text(testResult).font(.caption).padding(.top, 5) }
+        }
     }
 
     /// What kind of Claude account the last read found. "Check again" below reads it afresh.
