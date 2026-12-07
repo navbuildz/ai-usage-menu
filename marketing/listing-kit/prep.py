@@ -12,6 +12,8 @@ for t in ('dark', 'light'):
     normal.save(out / f'panel-{t}.png')
     normal.crop((0, 0, 760, 640)).save(out / f'claude-{t}.png')
     Image.open(src / f'site-retina/codex-plan-{t}@2x.png').convert('RGB').crop((0, 0, 760, 710)).save(out / f'codex-{t}.png')
+    # Antigravity (1.3.0): both model groups, four rows, cut below the last row.
+    Image.open(src / f'site-retina/antigravity-{t}@2x.png').convert('RGB').crop((0, 0, 760, 960)).save(out / f'antigravity-{t}.png')
     Image.open(src / f'site-retina/breakdown-{t}@2x.png').convert('RGB').crop((0, 820, 760, 1580)).save(out / f'contrib-{t}.png')
     # Full panels for the menu bar shots (menubar.swift): Codex, and the breakdown down to its last tip.
     # The real popover fits its content, so drop the test's empty space and keep the footer (from y 1003).

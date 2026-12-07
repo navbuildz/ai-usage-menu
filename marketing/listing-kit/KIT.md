@@ -20,7 +20,7 @@ If a fact here disagrees with the live site, the site wins, and the kit gets fix
 | Compare page | https://aiusagemenu.com/compare |
 | Report a bug | https://github.com/navbuildz/ai-usage-menu/issues/new?template=bug.yml |
 | Platform | macOS 13 or later, Apple silicon and Intel (one universal app) |
-| Requirements | Claude Code signed in to a Claude Pro, Max or Team plan, Codex on a ChatGPT plan, or the Antigravity CLI (agy) signed in to Google. API-key accounts have no plan limits to show |
+| Requirements | Claude Code signed in to a Claude Pro, Max, Team or Enterprise account (including work accounts with a usage credits cap, shown in dollars), Codex on a ChatGPT plan, or the Antigravity CLI (agy) signed in to Google. API keys bill per token with no cap, so there is nothing to track |
 | Pricing model | Free |
 | Pricing line | Free, with no paid tier, no account and no ads |
 | License | Open source, MIT |
@@ -33,37 +33,37 @@ Tags: Claude Code, Codex, Antigravity, Gemini, Claude usage, usage limits, rate 
 
 ## 2. Taglines
 
-- 40: Claude Code and Codex limits at a glance
-- 60: Your Claude Code and Codex limits in your Mac menu bar, free
-- 80: See your Claude Code and Codex limits and reset times in your Mac menu bar, free
+- 40: Your AI coding limits, at a glance
+- 60: Claude Code, Codex and Antigravity limits in your menu bar
+- 80: Your Claude Code, Codex and Antigravity limits and resets in the Mac menu bar
 
 ## 3. Descriptions
 
 **160**
 
-A free Mac menu bar and Dock app that shows your Claude Code and Codex plan limits and when they reset. There's no cookie or API key to paste.
+A free Mac menu bar and Dock app that shows your Claude Code, Codex and Antigravity plan limits and when they reset. There's no cookie or API key to paste.
 
 **300**
 
-AI Usage Menu keeps your Claude Code and Codex plan limits in your Mac menu bar and Dock: the 5-hour session, the weekly limit and per-model weekly limits, with reset times and a pace line. It reads what Claude Code and Codex already show you, so there is no cookie or API key to paste.
+AI Usage Menu keeps your Claude Code, Codex and Antigravity plan limits in your Mac menu bar and Dock: the 5-hour session, the weekly limit and per-model weekly limits, with reset times and a pace line. It reads what each tool already shows you, so there is nothing to paste.
 
 **500**
 
-AI Usage Menu is a free Mac app that keeps your Claude Code and Codex plan limits in sight. The menu bar shows one or two numbers, and the Dock icon becomes a ring gauge that turns red near the top and counts down to the reset once you hit a limit. Open it to see each window's reset time, a pace line that says whether you'll run out first, and what's filling the window. It reads Claude Code's own /usage output and Codex's local logs, so you never paste a cookie or sign in.
+AI Usage Menu is a free Mac app that keeps your Claude Code, Codex and Antigravity plan limits in sight. The menu bar shows one or two numbers, and the Dock icon becomes a ring gauge that turns red near the top and counts down to the reset once you hit a limit. Open it to see each window's reset time, a pace line that says whether you'll run out first, and what's filling the window. It reads Claude Code's own /usage output and Codex's local logs, so you never paste a cookie or sign in.
 
 **1,000**
 
-AI Usage Menu puts your Claude Code and Codex plan limits where you can see them: in the Mac menu bar and in the Dock.
+AI Usage Menu puts your Claude Code, Codex and Antigravity plan limits where you can see them: in the Mac menu bar and in the Dock.
 
 The menu bar shows your session or weekly number, or both. The Dock icon turns into a ring gauge, one ring for the 5-hour session and one for the week, colored by how much you've used. Hit a limit and the number counts down to the reset, so you know when you can work again.
 
 Click it for the details: the 5-hour session, the weekly limit for all models, per-model weekly limits such as Fable, the exact reset time for each, and a pace line that tells you if you'll run out before the reset. "What's contributing" ranks what is filling your Claude window, with a tip for each.
 
-We read what Claude Code and Codex already show you: Claude Code's /usage output and Codex's session logs on your Mac. You never paste a cookie or an API key, and the app sends no telemetry. It's free and open source under the MIT license, for macOS 13 or later.
+We read what Claude Code, Codex and Antigravity already show you: Claude Code's /usage output and Codex's session logs on your Mac. You never paste a cookie or an API key, and the app sends no telemetry. It's free and open source under the MIT license, for macOS 13 or later.
 
 **Long (up to 2,500)**
 
-AI Usage Menu is a free, open source Mac app that shows your Claude Code and Codex plan limits in the menu bar and the Dock, so you know where you stand before you hit a limit in the middle of a task.
+AI Usage Menu is a free, open source Mac app that shows your Claude Code, Codex and Antigravity plan limits in the menu bar and the Dock, so you know where you stand before you hit a limit in the middle of a task.
 
 In the menu bar. Pick one number or two: your 5-hour session, your weekly limit, or both stacked. A small level bar beside each number fills as you use more.
 
@@ -75,7 +75,7 @@ What's contributing. For Claude Code, a ranked list shows what is filling the wi
 
 Alerts. Get a notification as a limit nears the levels you set.
 
-Your usage stays on your Mac. We never ask for a cookie, an API key, a password or a sign-in. AI Usage Menu reads what Claude Code and Codex already show you on your Mac: Claude Code's own /usage output and Codex's local session logs. The only network call is an update check when the app opens and once a day, which you can switch off. There is no telemetry.
+Your usage stays on your Mac. We never ask for a cookie, an API key, a password or a sign-in. AI Usage Menu reads what Claude Code, Codex and Antigravity already show you on your Mac: Claude Code's own /usage output and Codex's local session logs. The only network call is an update check when the app opens and once a day, which you can switch off. There is no telemetry.
 
 Free and open source. No paid tier, no account and no ads. The code is on GitHub under the MIT license. The app is signed and notarized by Apple and updates itself.
 
@@ -83,20 +83,21 @@ It runs on macOS 13 or later, on Apple silicon and Intel, with Claude Code on a 
 
 ## 4. Features
 
-1. Claude Code and Codex plan limits in the Mac menu bar, as one number or two.
+1. Claude Code, Codex and Antigravity plan limits in the Mac menu bar, as one number or two.
 2. A Dock icon that becomes a live ring gauge for the session and the week.
 3. When a limit is full, the menu bar and Dock count down to the reset.
 4. Reset times as a countdown and a clock time, plus a pace line that says if you'll run out first.
 5. Per-model weekly limits, such as Fable, next to the all-models week.
 6. "What's contributing" ranks what is filling your Claude window, with a tip for each.
 7. Alerts as a limit nears the levels you set.
-8. Needs no cookie, API key or sign-in, and sends no telemetry. Free and open source (MIT).
+8. Antigravity's two model groups, Gemini models and Claude and GPT models, each with its 5-hour and weekly limit, read from agy /usage.
+9. Needs no cookie, API key or sign-in, and sends no telemetry. Free and open source (MIT).
 
 ## 5. FAQ
 
 **Is it free?** Yes. There is no paid tier, no account and no ads. The code is open source under the MIT license.
 
-**Do I have to paste a cookie or an API key?** No. AI Usage Menu reads what Claude Code and Codex already show you on your Mac, so there is nothing to paste and nothing to sign in to.
+**Do I have to paste a cookie or an API key?** No. AI Usage Menu reads what Claude Code, Codex and Antigravity already show you on your Mac, so there is nothing to paste and nothing to sign in to.
 
 **Does my usage leave my Mac?** No. The app reads local output and logs. Its only network call is an update check when it opens and once a day, which you can turn off.
 
@@ -124,10 +125,10 @@ Rendered from markup by `build.mjs` (`python3 prep.py && node build.mjs`) and `m
 | Product Hunt gallery | `cover-1270x760.png` | 1270x760 |
 | 16:9 cover | `cover-1600x900.png` | 1600x900 |
 | Square / portrait social | `cover-1080x1080.png`, `cover-1080x1350.png` | 1080x1080, 1080x1350 |
-| Gallery stories, dark and light: menu bar, Dock, Claude Code, Codex, what's contributing, privacy | `shot-1-menu-bar-*`, `shot-2-dock-*`, `shot-3-claude-code-*`, `shot-4-codex-*`, `shot-5-whats-contributing-*`, `shot-6-privacy-*` (each `-dark-` and `-light-`) | 1280x800, 1920x1080, 1080x1080 |
+| Gallery stories, dark and light: menu bar, Dock, Claude Code, Codex, what's contributing, privacy, Antigravity | `shot-1-menu-bar-*`, `shot-2-dock-*`, `shot-3-claude-code-*`, `shot-4-codex-*`, `shot-5-whats-contributing-*`, `shot-6-privacy-*`, `shot-7-antigravity-*` (each `-dark-` and `-light-`) | 1280x800, 1920x1080, 1080x1080 |
 | Menu bar scene, panel open (staged desktop, not a capture): Claude Code, Codex, what's contributing | `menubar-scene-1.png`, `menubar-scene-2.png`, `menubar-scene-3.png` | 1840x1282, 1840x1019, 1840x1959 |
 
-Gallery order: menu bar, Dock, Claude Code, Codex, what's contributing, privacy. Use the dark set unless the site has a light gallery. The generated pack covers everything the real pack shows: the Codex tab is in `shot-4` and `menubar-scene-2`, and what's contributing is in `shot-5` and `menubar-scene-3`.
+Gallery order: menu bar, Dock, Claude Code, Codex, Antigravity (shot-7), what's contributing, privacy. Use the dark set unless the site has a light gallery. The generated pack covers everything the real pack shows: the Codex tab is in `shot-4` and `menubar-scene-2`, and what's contributing is in `shot-5` and `menubar-scene-3`.
 
 ### Real pack (only when required)
 
