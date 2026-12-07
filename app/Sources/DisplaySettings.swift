@@ -363,24 +363,30 @@ struct DisplaySettings: View {
                     testing = true
                     Task {
                         // Goes through the store so it never runs alongside a scheduled read.
-                        if let result = await store.read(claude) {
-                            if let cap = result.spendCap {
-                                testResult = "Usage credits: " + cap.full(cap.spent) + " of " + cap.full(cap.cap) + " spent."
-                            } else if result.state == .ready || { if case .limitReached = result.state { return true }; return false }() {
-                                let plan = result.limits.filter { $0.spend == nil }.count
-                                testResult = "Subscription: " + String(plan) + " usage windows" + (result.usageCredits.map { ", plus usage credits (" + $0.full($0.spent) + " of " + $0.full($0.cap) + ")" } ?? "") + "."
-                            } else {
-                                testResult = result.state.detectionLabel
-                            }
-                        } else {
-                            testResult = "A read is already running. Try again in a moment."
-                        }
+                        let result = await store.read(claude)
+                        testResult = result.map(Self.checkSummary) ?? "A read is already running. Try again in a moment."
                         testing = false
                     }
                 }.disabled(testing)
             }
             if !testResult.isEmpty { Text(testResult).font(.caption).padding(.top, 5) }
         }
+    }
+
+    /// What "Check again" reports for a fresh Claude read.
+    static func checkSummary(_ result: ProviderSnapshot) -> String {
+        if let cap = result.spendCap {
+            return "Usage credits: \(cap.full(cap.spent)) of \(cap.full(cap.cap)) spent."
+        }
+        var hasPlan = result.state == .ready
+        if case .limitReached = result.state { hasPlan = true }
+        guard hasPlan else { return result.state.detectionLabel }
+        let windows = result.limits.filter { $0.spend == nil }.count
+        var text = "Subscription: \(windows) usage windows"
+        if let cap = result.usageCredits {
+            text += ", plus usage credits (\(cap.full(cap.spent)) of \(cap.full(cap.cap)))"
+        }
+        return text + "."
     }
 
     /// What kind of Claude account the last read found. "Check again" below reads it afresh.

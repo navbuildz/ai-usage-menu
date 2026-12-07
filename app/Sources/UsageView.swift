@@ -410,7 +410,7 @@ private struct LimitRow: View {
                         .accessibilityHidden(true)
                 }
                 VStack(spacing: -1) {
-                    Text(money.map { $0.shown(left: showsLeft) } ?? percent.map { $0.shown(left: showsLeft) + "%" } ?? "–")
+                    Text(ringLabel(money: money, percent: percent))
                         .font(.system(size: 16, weight: .bold, design: .rounded)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.75)
                     if showsLeft, percent != nil {
@@ -421,7 +421,7 @@ private struct LimitRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(limit.title).font(.headline)
                 if let spend = limit.spend {
-                    Text(showsLeft ? spend.full(spend.left) + " of " + spend.full(spend.cap) + " left" : spend.full(spend.spent) + " of " + spend.full(spend.cap) + " spent")
+                    Text(spendLine(spend))
                         .font(.caption.weight(.medium)).foregroundStyle(Color("text"))
                 }
                 Text(reset).font(.caption).foregroundStyle(Color("textSecondary"))
@@ -435,6 +435,19 @@ private struct LimitRow: View {
             .foregroundStyle(Color("text"))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spokenLabel(percent: percent, reset: reset, pace: pace))
+    }
+
+    /// "$179.60 of $2,000.00 spent", or "… left" in Left mode.
+    private func spendLine(_ spend: SpendCap) -> String {
+        let amount = showsLeft ? spend.left : spend.spent
+        return "\(spend.full(amount)) of \(spend.full(spend.cap)) \(showsLeft ? "left" : "spent")"
+    }
+
+    /// The ring's text: dollars for a usage credits row (when shown in dollars), else the percent.
+    private func ringLabel(money: SpendCap?, percent: Double?) -> String {
+        if let money { return money.shown(left: showsLeft) }
+        guard let percent else { return "–" }
+        return percent.shown(left: showsLeft) + "%"
     }
 
     private func spokenLabel(percent: Double?, reset: String, pace: Pace?) -> String {
