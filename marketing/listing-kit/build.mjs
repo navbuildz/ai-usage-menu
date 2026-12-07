@@ -80,17 +80,20 @@ const ART = {
   },
   claude: (t, aw, ah) => `<div style="width:${aw}px;height:${ah}px;display:grid;place-items:center"><img class="win" src="${shot(`claude-${t}`)}" style="max-width:${aw}px;max-height:${ah}px"></div>`,
   codex: (t, aw, ah) => `<div style="width:${aw}px;height:${ah}px;display:grid;place-items:center"><img class="win" src="${shot(`codex-${t}`)}" style="max-width:${aw}px;max-height:${ah}px"></div>`,
+  antigravity: (t, aw, ah) => `<div style="width:${aw}px;height:${ah}px;display:grid;place-items:center"><img class="win" src="${shot(`antigravity-${t}`)}" style="max-width:${aw}px;max-height:${ah}px"></div>`,
   contrib: (t, aw, ah) => `<div style="width:${aw}px;height:${ah}px;display:grid;place-items:center"><img class="win" src="${shot(`contrib-${t}`)}" style="max-width:${aw}px;max-height:${ah}px"></div>`,
   privacy: (t, aw, ah) => `<div style="width:${aw}px;height:${ah}px;display:grid;place-items:center"><img class="win" src="${url("site/public/art/privacy.svg")}" style="max-width:${aw}px;max-height:${ah}px"></div>`,
 };
 
 const STORIES = [
-  { slug: "menu-bar", art: "menubar", kicker: "Menu bar", h: "Your AI limits, <em>always in sight.</em>", sub: "Claude Code and Codex session and weekly limits, one click away in your menu bar.", chips: ["5-hour session", "Weekly limits"] },
+  { slug: "menu-bar", art: "menubar", kicker: "Menu bar", h: "Your AI limits, <em>always in sight.</em>", sub: "Claude Code, Codex and Antigravity limits, one click away in your menu bar.", chips: ["5-hour session", "Weekly limits"] },
   { slug: "dock", art: "dock", kicker: "Dock gauge", h: "Your usage, <em>right in the Dock.</em>", sub: "Rings fill as you use each limit and turn red near the top. At a limit, they count down to the reset.", chips: ["One or two numbers", "Light or dark"] },
   { slug: "claude-code", art: "claude", kicker: "Claude Code", h: "Know when each <em>limit resets.</em>", sub: "Your session, the week and per-model weekly limits, with a pace line that says if you'll run out first.", chips: ["Reset times", "Pace line"] },
   { slug: "codex", art: "codex", kicker: "Codex", h: "Codex limits, <em>side by side.</em>", sub: "The 5-hour window and the week, read from Codex's own session logs on your Mac.", chips: ["5-hour window", "Weekly cap"] },
   { slug: "whats-contributing", art: "contrib", kicker: "What's contributing", h: "See what's <em>filling the window.</em>", sub: "Your activity ranked by share of requests, with a tip for each.", chips: ["Last 24 hours", "Last 7 days"] },
-  { slug: "privacy", art: "privacy", kicker: "Private by design", h: "Nothing leaves <em>your Mac.</em>", sub: "Nothing to paste: no cookie, no API key, no sign-in and no telemetry. It reads what Claude Code and Codex already show you.", chips: ["Free", "Open source, MIT"] },
+  { slug: "privacy", art: "privacy", kicker: "Private by design", h: "Nothing leaves <em>your Mac.</em>", sub: "Nothing to paste: no cookie, no API key, no sign-in and no telemetry. It reads what Claude Code, Codex and Antigravity already show you.", chips: ["Free", "Open source, MIT"] },
+  // Added in 1.3.0 at the end, so the earlier shot-N file names stay the same.
+  { slug: "antigravity", art: "antigravity", kicker: "Antigravity", h: "Antigravity quota, <em>both model groups.</em>", sub: "Gemini models, and Claude and GPT models: each 5-hour and weekly limit with its reset, read from agy /usage.", chips: ["5-hour limit", "Weekly limit"] },
 ];
 
 /** A gallery slide. Wide: copy left, art right. Square: copy on top, art below. */
@@ -123,7 +126,7 @@ function cover(w, h) {
     const pad = w * 0.08;
     return page(w, h, `<div class="abs" style="left:${pad}px;right:${pad}px;top:${h * 0.07}px">
         ${logo(w * 0.032)}
-        <h1 style="font-size:${w * 0.083}px;margin-top:${h * 0.04}px">Your Claude Code and Codex limits, <em>at a glance.</em></h1>
+        <h1 style="font-size:${w * 0.07}px;margin-top:${h * 0.04}px">Your Claude Code, Codex and Antigravity limits, <em>at a glance.</em></h1>
         <p class="sub" style="font-size:${w * 0.03}px;margin-top:${h * 0.025}px">A free Mac menu bar and Dock app. Nothing to paste.</p>
       </div>
       <img class="win abs" src="${shot("panel-dark")}" style="height:${h * (portrait ? 0.5 : 0.44)}px;right:${pad}px;bottom:${h * 0.06}px">
@@ -132,7 +135,7 @@ function cover(w, h) {
   const pad = w * 0.06, ph = h * 0.8, pw = ph * 760 / 1070, tile = h * 0.3;
   return page(w, h, `<div class="abs" style="left:${pad}px;top:${h * 0.1}px">${logo(w * 0.022)}</div>
     <div class="abs" style="left:${pad}px;top:${h * 0.22}px;width:${w * 0.46}px">
-      <h1 style="font-size:${w * 0.05}px">Your Claude Code and Codex limits, <em>at a glance.</em></h1>
+      <h1 style="font-size:${w * 0.05}px">Your Claude Code, Codex and Antigravity limits, <em>at a glance.</em></h1>
       <p class="sub" style="font-size:${w * 0.0185}px;margin-top:${h * 0.04}px">A free Mac menu bar and Dock app. No cookie, no API key, nothing to paste.</p>
       <img class="tile" src="${shot("dock-usage-30")}" style="width:${h * 0.24}px;margin-top:${h * 0.05}px;margin-left:-${h * 0.012}px">
     </div>
