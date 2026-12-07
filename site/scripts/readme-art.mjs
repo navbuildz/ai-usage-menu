@@ -13,12 +13,16 @@ const shots = [
   ['usage-flow', '/', '.band', 1280, true],
   ['providers', '/', '.show .app-panel', 1280, false],
   ['privacy', '/privacy', '.dataflow', 1280, false],
+  ['credits', '/claude-usage-credits', '.hero-art .stage', 1280, false],
 ];
 const browser = await puppeteer.launch({executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--no-first-run', '--disable-background-networking']});
 try {
   const page = await browser.newPage();
   await page.emulateMediaFeatures([{name: 'prefers-reduced-motion', value: 'reduce'}]);
+  // Pass names to render only those (node scripts/readme-art.mjs credits); none renders all.
+  const only = process.argv.slice(2);
   for (const [name, path, selector, width, darkOnly] of shots) {
+    if (only.length && !only.includes(name)) continue;
     for (const theme of darkOnly ? ['dark'] : ['light', 'dark']) {
       await page.setViewport({width, height: 1000, deviceScaleFactor: 2});
       await page.evaluateOnNewDocument(t => { try { localStorage.setItem('aum-theme', t); } catch {} }, theme);

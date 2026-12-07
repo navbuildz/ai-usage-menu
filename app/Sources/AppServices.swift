@@ -159,7 +159,7 @@ final class AppServices: NSObject, ObservableObject, UNUserNotificationCenterDel
         // that same reset ahead (the stored time was a minute early).
         if let prior = ledger[key], now.timeIntervalSince1970 >= prior, !same(ledger[key+"reset"], prior),
            !(same(prior, cycle) && now < reset), resetsEnabled {
-            result.append((key+"reset", limit.label + " has reset."))
+            result.append((key+"reset", limit.spend != nil ? "Usage credits have reset for the month." : limit.label + " has reset."))
             ledger[key+"reset"] = prior
         }
         guard let percent = limit.percent(at: now) else { return result }
@@ -169,7 +169,11 @@ final class AppServices: NSObject, ObservableObject, UNUserNotificationCenterDel
         let crossed = thresholds.filter { percent >= Double($0) && !same(ledger[key + String($0)], cycle) }
         for threshold in crossed { ledger[key + String(threshold)] = cycle }
         if let top = crossed.max() {
-            let body = percent >= 100 ? "\(limit.label) limit reached." : "\(limit.label) usage reached \(top)%."
+            var body = percent >= 100 ? "\(limit.label) limit reached." : "\(limit.label) usage reached \(top)%."
+            if let spend = limit.spend {
+                body = percent >= 100 ? "Usage credits cap reached: \(spend.full(spend.cap)) spent."
+                    : "Usage credits: \(spend.full(spend.spent)) of \(spend.full(spend.cap)) spent (\(top)%)."
+            }
             result.append((key + String(top), body))
         }
         return result
@@ -198,7 +202,7 @@ extension ProviderState {
         case .notInstalled: "Not found"
         case .noSessions: "No local sessions"
         case .nonSubscription: "Subscription required"
-        case .noLimits: "No usage data"
+        case .noLimits: "No limits on this plan"
         case .timedOut: "Read timed out"
         case .failed, .unknownFormat, .unreadable: "Could not read usage"
         }

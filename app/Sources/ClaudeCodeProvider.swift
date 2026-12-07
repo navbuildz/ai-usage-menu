@@ -1,6 +1,7 @@
 // Claude Code provider: the code that touches your Claude data.
 // Reads:  the claude binary's location, and one field of ~/.claude.json, cachedUsageUtilization,
-//         which Claude Code refreshes during /usage (no other field is decoded).
+//         which Claude Code refreshes during /usage (no other field is decoded). From it: the session
+//         and weekly figures, and the usage credits spent and cap on accounts with credits.
 // Runs:   your own `claude -p /usage` (and `claude --version` once), from
 //         ~/Library/Application Support/AI Usage Menu/claude-workdir, with no MCP servers,
 //         no user settings, hooks or plugins, and Claude Code's update check off.
@@ -162,6 +163,22 @@ actor ClaudeCodeProvider: Provider {
             // session and weekly numbers when this run wrote them, so the app is never one read behind.
             if let cache = ClaudeUsageCache.read(), cache.fetchedAt >= started.addingTimeInterval(-1) {
                 snapshot.limits = ClaudeUsageCache.apply(cache, to: snapshot.limits)
+                // A Pro or Max plan with usage credits turned on spends dollars once a limit runs out:
+                // show the credits as one more row under the plan limits (Nav, 2026-12-07). The menu bar
+                // and Dock keep showing the session and weekly numbers.
+                if !snapshot.limits.isEmpty, let cap = cache.spend {
+                    snapshot.limits.append(ClaudeUsageCache.creditsWindow(cap, resetsAt: cache.spendResetsAt, now: Date()))
+                }
+            }
+            // Work and enterprise accounts can have no session or weekly limits, only usage credits with
+            // a dollar cap. /usage leaves the credits out of its printed text, but Claude Code caches them
+            // with the rest of the usage; a cache from the last day is used (Nav's work laptop, 2026-12-07).
+            if snapshot.limits.isEmpty, snapshot.state == .noLimits || snapshot.state == .unknownFormat,
+               let cache = ClaudeUsageCache.read(), let cap = cache.spend, Date().timeIntervalSince(cache.fetchedAt) < 86_400 {
+                snapshot.limits = [ClaudeUsageCache.creditsWindow(cap, resetsAt: cache.spendResetsAt, now: Date())]
+                snapshot.state = cap.percent >= 100 ? .limitReached("Usage credits spent") : .ready
+                snapshot.details = [.init(label: "Plan", value: "Usage credits")]
+                snapshot.rawText = nil
             }
             // A Claude Code that isn't signed in also prints the pay-per-use cost summary, which reads as
             // an API-key sign-in. Ask Claude Code which it is (seen with the desktop app's bundled CLI).
@@ -190,6 +207,9 @@ struct ClaudeUsageCache: Equatable {
     let fetchedAt: Date
     let session: Window?
     let weekly: Window?
+    /// Usage credits with a cap (work and enterprise accounts), and when the cap resets.
+    var spend: SpendCap? = nil
+    var spendResetsAt: Date? = nil
 
     static func read(from file: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".claude.json")) -> ClaudeUsageCache? {
         guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return nil }
@@ -198,7 +218,19 @@ struct ClaudeUsageCache: Equatable {
 
     static func decode(_ data: Data) -> ClaudeUsageCache? {
         struct Raw: Decodable { let utilization: Double?; let resets_at: String? }
-        struct Utilization: Decodable { let five_hour: Raw?; let seven_day: Raw? }
+        struct Utilization: Decodable {
+            let five_hour: Raw?; let seven_day: Raw?
+            let spend: Spend?; let extra_usage: ExtraUsage?
+            // A block whose shape changed must not throw away the session and weekly figures.
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                five_hour = try? c.decodeIfPresent(Raw.self, forKey: .five_hour)
+                seven_day = try? c.decodeIfPresent(Raw.self, forKey: .seven_day)
+                spend = try? c.decodeIfPresent(Spend.self, forKey: .spend)
+                extra_usage = try? c.decodeIfPresent(ExtraUsage.self, forKey: .extra_usage)
+            }
+            enum CodingKeys: String, CodingKey { case five_hour, seven_day, spend, extra_usage }
+        }
         struct Cache: Decodable { let fetchedAtMs: Double; let utilization: Utilization }
         struct File: Decodable { let cachedUsageUtilization: Cache? }
         guard let cache = (try? JSONDecoder().decode(File.self, from: data))?.cachedUsageUtilization else { return nil }
@@ -206,8 +238,67 @@ struct ClaudeUsageCache: Equatable {
             guard let value = raw?.utilization, value >= 0, value.isFinite else { return nil }
             return Window(percent: min(value, 100), resetsAt: raw?.resets_at.flatMap(date))
         }
-        return .init(fetchedAt: Date(timeIntervalSince1970: cache.fetchedAtMs / 1000),
-                     session: window(cache.utilization.five_hour), weekly: window(cache.utilization.seven_day))
+        var result = ClaudeUsageCache(fetchedAt: Date(timeIntervalSince1970: cache.fetchedAtMs / 1000),
+                                      session: window(cache.utilization.five_hour), weekly: window(cache.utilization.seven_day))
+        if let (cap, reset) = spendCap(spend: cache.utilization.spend, extra: cache.utilization.extra_usage) {
+            result.spend = cap
+            result.spendResetsAt = reset
+        }
+        return result
+    }
+
+    /// An amount as Claude Code caches it: an object with minor units and an exponent, or a plain number.
+    struct Money: Decodable {
+        let minor: Double?
+        let currency: String?
+        let exponent: Int?
+        init(from decoder: Decoder) throws {
+            if let number = try? decoder.singleValueContainer().decode(Double.self) {
+                minor = number; currency = nil; exponent = nil; return
+            }
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            minor = (try? c.decodeIfPresent(Double.self, forKey: .amount_minor)) ?? (try? c.decodeIfPresent(Double.self, forKey: .amount_minor_units)) ?? nil
+            currency = try? c.decodeIfPresent(String.self, forKey: .currency)
+            exponent = try? c.decodeIfPresent(Int.self, forKey: .exponent)
+        }
+        enum CodingKeys: String, CodingKey { case amount_minor, amount_minor_units, currency, exponent }
+        func amount(defaultExponent: Int) -> Double? {
+            guard let minor, minor.isFinite, minor >= 0 else { return nil }
+            return minor / pow(10, Double(exponent ?? defaultExponent))
+        }
+    }
+    struct Spend: Decodable {
+        let used: Money?; let limit: Money?; let cap: Money?
+        let enabled: Bool?; let resets_at: String?
+    }
+    struct ExtraUsage: Decodable {
+        let is_enabled: Bool?; let monthly_limit: Double?; let used_credits: Double?
+        let currency: String?; let decimal_places: Int?; let resets_at: String?
+    }
+
+    /// The credits cap, from the `spend` block when it has a limit, else from `extra_usage`.
+    /// Nil when credits are off or have no cap (a subscription with credits off, an API key).
+    static func spendCap(spend: Spend?, extra: ExtraUsage?) -> (SpendCap, Date?)? {
+        if let spend, spend.enabled != false, let used = spend.used?.amount(defaultExponent: 2),
+           let capMoney = spend.limit ?? spend.cap, let cap = capMoney.amount(defaultExponent: spend.used?.exponent ?? 2), cap > 0 {
+            let currency = spend.used?.currency ?? capMoney.currency ?? "USD"
+            return (SpendCap(spent: used, cap: cap, currency: currency), spend.resets_at.flatMap(date))
+        }
+        if let extra, extra.is_enabled == true, let limit = extra.monthly_limit, limit > 0, limit.isFinite {
+            let scale = pow(10, Double(extra.decimal_places ?? 2))
+            let used = max(0, (extra.used_credits ?? 0) / scale)
+            return (SpendCap(spent: used, cap: limit / scale, currency: extra.currency ?? "USD"), extra.resets_at.flatMap(date))
+        }
+        return nil
+    }
+
+    /// The credits limit as a window. Without a reset time from Claude Code it resets on the first of
+    /// next month, since the cap is monthly; the window runs from the first of this month.
+    static func creditsWindow(_ cap: SpendCap, resetsAt: Date?, now: Date, calendar: Calendar = .current) -> LimitWindow {
+        let reset = resetsAt ?? calendar.date(byAdding: .month, value: 1, to: calendar.dateInterval(of: .month, for: now)?.start ?? now) ?? now
+        let start = calendar.date(byAdding: .month, value: -1, to: reset) ?? now
+        let minutes = max(1, Int(reset.timeIntervalSince(start) / 60))
+        return LimitWindow(label: "Usage credits", usedPercent: cap.percent, resetsAt: reset, windowMinutes: minutes, source: "Claude Code", spend: cap)
     }
 
     /// Accepts "2026-11-24T03:10:00.253520+00:00" (microseconds) by dropping the fraction.

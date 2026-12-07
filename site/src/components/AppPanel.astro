@@ -9,10 +9,15 @@ import mark from '../../../brand/02-logos/mark/mark-gradient.svg?url';
 import claudeGlyph from '../logos/claude.svg?raw';
 import codexGlyph from '../logos/openai.svg?raw';
 import antigravityGlyph from '../logos/antigravity.svg?raw';
-const {tab='claude', interactive=false, contrib=false, contribRows=1, decorative=false, rows3=false, foot=false, lean=false, id='panel'} = Astro.props;
+const {tab='claude', interactive=false, contrib=false, contribRows=1, decorative=false, rows3=false, foot=false, lean=false, id='panel', credits=false} = Astro.props;
 const OK='On track for this window';
 const data = {
-  claude: rows3 ? {
+  // A work account with a usage credits cap (1.4.0): one row in dollars, from Nav's work laptop, 2026-12-07.
+  claude: credits ? {
+    updated:'Updated just now', summary:['tone-ok','Usage credits $180 spent · resets in 24d 12h'],
+    rows:[['Usage credits',9,'Resets in 24d 12h · Jan 1',OK,.8,'$180','$179.60 of $2,000.00 spent']],
+    meta:[['Plan','Usage credits'],['CLI version','2.1.337']]
+  } : rows3 ? {
     updated:'Updated just now', summary:['tone-hot','Session 94% used · resets in 1h 52m'],
     rows:[['Session',94,'Resets in 1h 52m · 5:56 PM','At this pace, full in about 12m',.62],['Weekly (all models)',57,'Resets in 6d 0h · Sun 4:04 PM','At this pace, full in about 18h 6m',.14],['Weekly · Fable',90,'Resets in 6d 0h · Sun 4:04 PM','At this pace, full in about 2h 40m',.14]],
     meta:[['Plan','Claude subscription'],['CLI version','2.1.330']]
@@ -47,8 +52,8 @@ const tabs = [['claude','Claude',claudeGlyph,'tone-ok'],['codex','Codex',codexGl
   {views.map(key=>{const v=data[key];return(
     <div class="ap-view" id={interactive?`${id}-view-${key}`:undefined} role={interactive?'tabpanel':undefined} aria-labelledby={interactive?`${id}-tab-${key}`:undefined} hidden={key!==tab}>
       <p class="ap-summary"><i class={`dot ${v.summary[0]}`}></i>{v.summary[1]}</p>
-      <div class="ap-body">{v.rows.map(([name,val,reset,pace,tick])=>
-        <div class="ap-row"><Ring value={val} stale={v.stale}/><div><b>{name}</b><small>{reset}</small>{pace && <small class:list={['pace',{hot:pace!==OK}]}>{pace}</small>}</div></div>)}</div>
+      <div class="ap-body">{v.rows.map(([name,val,reset,pace,tick,money,spent])=>
+        <div class="ap-row"><Ring value={val} stale={v.stale} money={money}/><div><b>{name}</b>{spent && <small class="spent">{spent}</small>}<small>{reset}</small>{pace && <small class:list={['pace',{hot:pace!==OK}]}>{pace}</small>}</div></div>)}</div>
       {v.note && <p class="ap-note"><Icon name="clock"/>{v.note}</p>}
       {!lean && <div class="ap-meta">{v.meta.map(([k,m])=><span>{k} <b>{m}</b></span>)}</div>}
     </div>)})}

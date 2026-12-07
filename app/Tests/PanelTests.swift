@@ -58,6 +58,14 @@ final class PanelTests: XCTestCase {
         ]
         cases.append(("antigravity", "antigravity", antigravity))
         cases.append(("antigravity-missing", "antigravity", missing))
+        var credits = ProviderSnapshot(asOf: now, state: .ready)
+        credits.limits = [ClaudeUsageCache.creditsWindow(SpendCap(spent: 179.52, cap: 2000, currency: "USD"), resetsAt: nil, now: now)]
+        credits.details = [.init(label: "Plan", value: "Usage credits"), .init(label: "Claude Code", value: "2.1.337")]
+        cases.append(("credits", "claude", credits))
+        cases.append(("claude-no-limits", "claude", .init(asOf: now, state: .noLimits)))
+        var planCredits = normal
+        planCredits.limits.append(ClaudeUsageCache.creditsWindow(SpendCap(spent: 42.10, cap: 100, currency: "USD"), resetsAt: nil, now: now))
+        cases.append(("plan-with-credits", "claude", planCredits))
         cases.append(("unknown","claude",.init(asOf:now,state:.unknownFormat,rawText:"Unrecognized fixture output")))
         // The same readings with "Show usage as: Left" (Nav, 2026-12-03).
         cases += [("normal-left","claude",normal),("codex-plan-left","codex",codex),("limit-reached-left","codex",reached),("stale-left","codex",stale)]
@@ -78,7 +86,7 @@ final class PanelTests: XCTestCase {
             for (suffix,theme) in [("dark",ColorScheme.dark),("light",ColorScheme.light)] {
                 let view = UsageView(store:store,preferences:preferences,navigation:navigation,settings:{})
                     .environment(\.colorScheme,theme).frame(width:380,height:name == "breakdown" ? 1150 : 535)
-                if siteCapture && ["normal", "breakdown", "codex-plan"].contains(name) {
+                if siteCapture && ["normal", "breakdown", "codex-plan", "antigravity"].contains(name) {
                     try captureRetina(view, to: siteFolder.appendingPathComponent(name+"-"+suffix+"@2x.png"), theme: theme)
                     if name == "normal" {
                         let hero = UsageView(store: store, preferences: preferences, navigation: navigation, settings: {})

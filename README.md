@@ -29,7 +29,7 @@ AI Usage Menu is a free, MIT-licensed Mac app that shows your **Claude Code usag
 **AI Usage Menu never uses your Claude or ChatGPT login tokens, cookies or API keys.** It runs Claude Code's own `/usage` command, reads Codex's local session log and runs Antigravity's own `agy /usage`: the legitimate, documented way to see your limits.
 
 > [!TIP]
-> Works with **Claude Pro, Max and Team** plans and **ChatGPT plans for Codex**. API-key accounts pay per token and have no plan limits to show.
+> Works with **Claude Pro, Max, Team and Enterprise**, including **work accounts with a usage credits cap** (shown in dollars), **ChatGPT plans for Codex**, and **Antigravity**. API keys bill per token with no cap, so there is nothing to track.
 
 ## Contents
 
@@ -98,6 +98,15 @@ Switch provider tabs to see each one's limits, plan and reset times. The Antigra
   <img src="docs/readme/providers-light.png" width="420" alt="AI Usage Menu window with Claude Code and Codex tabs, showing the session and weekly limits with reset times and a pace line">
 </picture>
 
+### Work and enterprise accounts, in dollars
+
+Some work Claude accounts have no 5-hour or weekly limits and run on usage credits with a monthly cap an admin sets. AI Usage Menu shows that cap the way Claude Code's `/usage` does: dollars spent against the cap, such as $180 of $2,000, with the reset date and a pace line. The Dock draws one ring for the cap, and Settings lets you switch to a percent. On Pro or Max with usage credits turned on, the window adds a Usage credits row under your limits.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/credits-dark.png">
+  <img src="docs/readme/credits-light.png" width="460" alt="AI Usage Menu window on a work account showing usage credits: $179.60 of $2,000.00 spent, resets Jan 1, on track, and a Dock icon reading $180 of $2k">
+</picture>
+
 ### Zero tokens to check
 
 AI Usage Menu reads the same numbers Claude Code prints for `/usage` and keeps them in your menu bar. No prompt is sent and no tokens are used.
@@ -108,7 +117,7 @@ AI Usage Menu reads the same numbers Claude Code prints for `/usage` and keeps t
 
 | Provider | What AI Usage Menu reads | What it never reads |
 | --- | --- | --- |
-| **Claude Code** | The output of Claude Code's own `/usage` command, plus one field of `~/.claude.json`, `cachedUsageUtilization`: the usage figures Claude Code saves when `/usage` runs, so your numbers are current rather than one refresh behind. No other field in that file is decoded. | Cookies, passwords, API keys, browser profiles, Keychain items |
+| **Claude Code** | The output of Claude Code's own `/usage` command, plus one field of `~/.claude.json`, `cachedUsageUtilization`: the usage figures Claude Code saves when `/usage` runs, so your numbers are current rather than one refresh behind. On accounts with usage credits, the same field holds the amount spent and the cap. No other field in that file is decoded. | Cookies, passwords, API keys, browser profiles, Keychain items |
 | **Codex** | The newest session log under `$CODEX_HOME/sessions` (default `~/.codex/sessions`), read from the end of the file, and only the `auth_mode` value of `~/.codex/auth.json`. | Keys, tokens or any other field of `auth.json` |
 | **Antigravity** | The answer to the Antigravity CLI's own usage command, `agy -p /usage --output-format json`: each model group's window, fraction left and reset time. It uses no tokens. | Your Google sign-in, keys, prompts or conversations |
 
@@ -172,7 +181,8 @@ The project is generated from `app/project.yml`; after changing targets or build
 | **Claude** | Claude Code installed and signed in with a Claude Pro, Max or Team plan |
 | **Codex** | Codex used with a ChatGPT plan sign-in on the same Mac |
 | **Antigravity** | The Antigravity CLI (`agy`) installed and signed in with your Google account ([install guide](https://aiusagemenu.com/antigravity-cli)) |
-| **Not supported** | API-key accounts, which have no plan limits to show |
+| **Work and enterprise accounts** | A usage credits cap shows as dollars spent against the cap, such as $180 of $2,000, with the reset date |
+| **Nothing to show** | API keys, Bedrock and Vertex, which bill per token with no limit or cap |
 
 ## Settings
 
@@ -187,7 +197,7 @@ The project is generated from `app/project.yml`; after changing targets or build
 | --- | --- |
 | **Product** | A Mac menu bar and Dock app for tracking Claude Code, Codex and Antigravity usage. |
 | **Platforms** | macOS 13 or later on Intel and Apple silicon. |
-| **Plans** | Claude Pro, Max and Team, and ChatGPT plans for Codex. API-key accounts have no plan limits to show. |
+| **Plans** | Claude Pro, Max, Team and Enterprise, including work accounts with a usage credits cap, ChatGPT plans for Codex, and Antigravity. API keys, Bedrock and Vertex bill per token with no cap, so there is nothing to track. |
 | **Data sources** | Claude Code’s /usage output and the usage figures it caches in ~/.claude.json; Codex’s local session logs. |
 | **Login tokens** | Never used, stored or sent. No login token, cookie, password or API key is needed. |
 | **Network calls** | None for usage readings. AI Usage Menu itself only checks aiusagemenu.com for updates, when it opens and once a day, and you can turn that off. Claude Code itself may contact Anthropic. |
@@ -213,7 +223,7 @@ How Mac usage trackers for Claude, Codex and Antigravity get their data, from ea
 
 ### How do I track my Claude usage on Mac?
 
-Sign in to Claude Code with your subscription. Open AI Usage Menu and choose the Claude Code tab to see the reported windows and reset times.
+Sign in to Claude Code with your Claude account, personal or work. Open AI Usage Menu and choose the Claude tab to see the reported windows and reset times.
 
 ### Does it need my Claude password or cookie?
 
@@ -235,9 +245,9 @@ Yes. The Mac app is free and licensed under MIT.
 
 No. Checking opens a usage readout without sending a model prompt, so it uses zero tokens.
 
-### Does it work with an API key?
+### Does it work with a work or enterprise Claude account?
 
-No. AI Usage Menu shows plan limits: the 5-hour and weekly windows of Claude Pro, Max and Team and of ChatGPT plans for Codex. API-key accounts pay per token and have no such limits, so there is nothing to show.
+Yes. If your account has 5-hour and weekly limits, it shows those. If it runs on a usage credits cap instead, as some work accounts do, it shows the dollars spent against the cap, such as $180 of $2,000, and when the cap resets. An API key bills per token with no limit or cap, so there is nothing to track.
 
 ### Does it work on Intel Macs?
 
@@ -279,6 +289,7 @@ Yes. Choose one menu bar item per provider to keep Claude and Codex usage visibl
 
 - [Claude usage tracker for Mac](https://aiusagemenu.com/): the app, its menu bar and Dock views, and how it works.
 - [Claude usage limits, explained](https://aiusagemenu.com/claude-usage-limits): the 5-hour and weekly limits, Pro, Max and Team, and when each one resets.
+- [Claude usage credits](https://aiusagemenu.com/claude-usage-credits): extra usage at API rates, the monthly spend cap on work accounts, and how to track it.
 - [Claude Code usage in your menu bar](https://aiusagemenu.com/claude-code-usage): what `/usage` shows and how to read your Claude Code limits.
 - [Codex usage and limits](https://aiusagemenu.com/codex-usage): the Codex 5-hour window, the weekly cap and ChatGPT plan limits.
 - [Mac usage trackers for Claude and Codex, compared](https://aiusagemenu.com/compare): data sources, credentials and features side by side.

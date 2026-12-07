@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 | 2026-12-07
+
+- Work and enterprise Claude accounts with usage credits now show what you've spent against your cap, such as $180 of $2,000, with the reset date and a pace line, in the menu bar, the Dock and the window. Settings lets you show it in dollars or as a percent.
+- On Pro or Max with usage credits turned on, the window adds a Usage credits row under your limits, and alerts tell you as your spending climbs.
+- A Claude plan with no session or weekly limits now says so instead of showing an error.
+- Settings shows which kind of Claude account was found, with a Check again button for when your plan changes.
+
 ## 1.3.0 | 2026-12-05
 
 - Antigravity support: a new Antigravity tab shows the 5-hour and weekly limits for its Gemini models and its Claude and GPT models, with reset times and a pace line. If Antigravity isn't installed, the tab links to Google's install page.

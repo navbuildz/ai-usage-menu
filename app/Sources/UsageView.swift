@@ -33,6 +33,8 @@ func countdown(_ date: Date, _ now: Date) -> String {
 /// "5:28 PM" when the reset is today, "Sat 3:36 PM" when it is later.
 func resetClock(_ date: Date, _ now: Date) -> String {
     if Calendar.current.isDate(date, inSameDayAs: now) { return date.formatted(date: .omitted, time: .shortened) }
+    // A weekday is ambiguous past a week (a monthly credits cap): name the date instead.
+    if date.timeIntervalSince(now) > 6 * 86_400 { return date.formatted(.dateTime.month(.abbreviated).day()) }
     return date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
 }
 
@@ -219,12 +221,13 @@ struct UsageView: View {
             if let provider, let snapshot {
                 let stale = snapshot.isStale(providerID: provider.id, at: now)
                 if !snapshot.limits.isEmpty {
-                    SummaryLine(limits: snapshot.limits, state: snapshot.state, stale: stale, now: now, thresholds: preferences.options.thresholds, showsLeft: preferences.options.showsLeft)
+                    SummaryLine(limits: snapshot.limits, state: snapshot.state, stale: stale, now: now, thresholds: preferences.options.thresholds, showsLeft: preferences.options.showsLeft, dollars: preferences.options.creditsInDollars)
                     VStack(spacing: 0) {
                         ForEach(snapshot.limits.indices, id: \.self) { index in
                             if index > 0 { Divider().opacity(0.45).padding(.horizontal, 16) }
                             LimitRow(limit: snapshot.limits[index], provider: provider.displayName, now: now,
-                                     thresholds: preferences.options.thresholds, stale: stale, showsLeft: preferences.options.showsLeft)
+                                     thresholds: preferences.options.thresholds, stale: stale, showsLeft: preferences.options.showsLeft,
+                                     dollars: preferences.options.creditsInDollars)
                         }
                     }.background(Color("surface"), in: RoundedRectangle(cornerRadius: 16))
                     if snapshot.failedReads > 0 {
@@ -332,6 +335,7 @@ private struct SummaryLine: View {
     let now: Date
     let thresholds: Thresholds
     var showsLeft = false
+    var dollars = true
     var body: some View {
         let top = limits.compactMap { limit in limit.percent(at: now).map { (limit, $0) } }.max { $0.1 < $1.1 }
         // A limit hit in a window that has reset since the reading is no longer reached.
@@ -341,7 +345,8 @@ private struct SummaryLine: View {
             let reset = limit.resetsAt.flatMap { $0 > now ? " · resets in " + countdown($0, now) : nil } ?? ""
             HStack(spacing: 6) {
                 Circle().fill(Color(nsColor: thresholds.color(percent))).frame(width: 8, height: 8)
-                Text("\(limit.title) \(percent.shown(left: showsLeft))% \(showsLeft ? "left" : "used")" + reset).font(.subheadline.weight(.semibold))
+                let amount = limit.spend.flatMap { dollars ? $0.shown(left: showsLeft) : nil } ?? percent.shown(left: showsLeft) + "%"
+                Text("\(limit.title) \(amount) \(showsLeft ? "left" : limit.spend != nil && dollars ? "spent" : "used")" + reset).font(.subheadline.weight(.semibold))
             }
             .accessibilityElement(children: .combine)
         }
@@ -376,9 +381,11 @@ private struct LimitRow: View {
     let thresholds: Thresholds
     let stale: Bool
     var showsLeft = false
+    var dollars = true
 
     var body: some View {
         let percent = limit.percent(at: now)
+        let money = dollars ? limit.spend : nil
         // A reading from an earlier Codex session keeps its colors: within a window usage only
         // changes when Codex is used, so the numbers still hold (the note under the rows says so).
         let tint = percent.map { Color(nsColor: thresholds.color($0)) } ?? Color("textSecondary")
@@ -403,7 +410,7 @@ private struct LimitRow: View {
                         .accessibilityHidden(true)
                 }
                 VStack(spacing: -1) {
-                    Text(percent.map { $0.shown(left: showsLeft) + "%" } ?? "–")
+                    Text(money.map { $0.shown(left: showsLeft) } ?? percent.map { $0.shown(left: showsLeft) + "%" } ?? "–")
                         .font(.system(size: 16, weight: .bold, design: .rounded)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.75)
                     if showsLeft, percent != nil {
@@ -413,6 +420,10 @@ private struct LimitRow: View {
             }.frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 3) {
                 Text(limit.title).font(.headline)
+                if let spend = limit.spend {
+                    Text(showsLeft ? spend.full(spend.left) + " of " + spend.full(spend.cap) + " left" : spend.full(spend.spent) + " of " + spend.full(spend.cap) + " spent")
+                        .font(.caption.weight(.medium)).foregroundStyle(Color("text"))
+                }
                 Text(reset).font(.caption).foregroundStyle(Color("textSecondary"))
                 if let pace {
                     Text(pace.text).font(.caption.weight(.medium))
@@ -432,6 +443,7 @@ private struct LimitRow: View {
             let used: String = percent.compactUsage
             let left: String = percent.compactLeft
             parts.append(used + " percent used, " + left + " percent left")
+            if let spend = limit.spend { parts.append(spend.full(spend.spent) + " of " + spend.full(spend.cap) + " spent") }
         } else {
             parts.append("Usage unavailable")
         }
