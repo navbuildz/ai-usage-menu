@@ -187,6 +187,27 @@ struct DisplaySettings: View {
                     }.labelsHidden().fixedSize()
                 }
             }
+            if let cap = menuCredits.all { creditsShown(cap) } else { menuWindowRows }
+            row("One item per provider") { Toggle("One item per provider", isOn: $preferences.options.separateItems).labelsHidden() }
+            row("Show percentage") { Toggle("Show percentage", isOn: $preferences.options.showPercent).labelsHidden() }
+        }
+    }
+
+    /// Which menu bar items show a usage credits account: `all` when every item does (the 5-hour and
+    /// weekly choices then mean nothing and are hidden), `some` when only some do (Nav, 2026-12-07).
+    private var menuCredits: (all: SpendCap?, some: Bool) {
+        let keys = preferences.options.separateItems && !store.displayProviders.isEmpty ? store.displayProviders.map(\.id) : ["auto"]
+        let caps = keys.map { store.spendCap(for: store.menuValue($0, options: preferences.options)) }
+        let found = caps.compactMap { $0 }
+        return (found.count == caps.count ? found.first : nil, !found.isEmpty)
+    }
+
+    @ViewBuilder private var menuWindowRows: some View {
+        if menuCredits.some {
+            Text("Claude shows its usage credits. These choices apply to your other providers.")
+                .font(.caption).foregroundStyle(Color("textSecondary")).padding(.vertical, 5)
+        }
+        VStack(alignment: .leading, spacing: 0) {
             if preferences.options.showPercent {
                 row("Numbers") {
                     Picker("Menu bar numbers", selection: $preferences.options.twoMenuNumbers) {
@@ -209,9 +230,29 @@ struct DisplaySettings: View {
                     weeklyRow("Weekly limit", selection: $preferences.options.menuWeeklyModel)
                 }
             }
-            row("One item per provider") { Toggle("One item per provider", isOn: $preferences.options.separateItems).labelsHidden() }
-            row("Show percentage") { Toggle("Show percentage", isOn: $preferences.options.showPercent).labelsHidden() }
         }
+    }
+
+    /// Replaces the 5-hour and weekly choices when the pane shows a usage credits account, which has
+    /// neither: what it shows, and the one choice that applies to it.
+    @ViewBuilder private func creditsShown(_ cap: SpendCap) -> some View {
+        row("Shows") {
+            Text(creditsSummary(cap)).foregroundStyle(Color("textSecondary")).multilineTextAlignment(.trailing)
+        }
+        row("Show usage credits as") {
+            Picker("Show usage credits as", selection: $preferences.options.creditsInDollars) {
+                Text("$").tag(true)
+                Text("%").tag(false)
+            }.labelsHidden().pickerStyle(.segmented).frame(width: 160)
+        }
+    }
+
+    /// "Usage credits, $179.60 of $2,000.00, resets Jan 1".
+    private func creditsSummary(_ cap: SpendCap) -> String {
+        var text = "Usage credits, \(cap.full(cap.spent)) of \(cap.full(cap.cap))"
+        let reset = store.snapshots.values.flatMap(\.limits).first { $0.spend == cap }?.resetsAt
+        if let reset { text += ", resets " + reset.formatted(.dateTime.month(.abbreviated).day()) }
+        return text
     }
 
     private var dockPane: some View {
@@ -223,6 +264,13 @@ struct DisplaySettings: View {
                     ForEach(providerChoices, id: \.id) { Text($0.displayName).tag($0.id) }
                 }.labelsHidden().fixedSize()
             }
+            if let cap = dockPreview.spend { creditsShown(cap) } else { dockWindowRows }
+            row("Dock appearance") { themePicker($preferences.options.dockTheme) }
+        }
+    }
+
+    @ViewBuilder private var dockWindowRows: some View {
+        VStack(alignment: .leading, spacing: 0) {
             row("Numbers") {
                 Picker("Dock numbers", selection: $preferences.options.twoDockNumbers) {
                     Text("One").tag(false)
@@ -243,7 +291,6 @@ struct DisplaySettings: View {
                     weeklyRow("Weekly limit", selection: $preferences.options.dockWeeklyModel)
                 }
             }
-            row("Dock appearance") { themePicker($preferences.options.dockTheme) }
         }
     }
 

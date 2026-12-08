@@ -1,4 +1,8 @@
 {
+  "1.4.1": [
+    "On a work or enterprise Claude account with usage credits, Settings no longer shows the 5-hour and weekly choices for the menu bar and Dock. It shows what you're tracking instead, such as $179.52 of $2,000.00, resets Jan 1, with the dollars or percent choice.",
+    "The Dock icon reads more cleanly for usage credits: 1.8k over \"$ left\", or 180 over \"of $2k\", with a larger second line."
+  ],
   "1.4.0": [
     "Work and enterprise Claude accounts with usage credits now show what you've spent against your cap, such as $180 of $2,000, with the reset date and a pace line, in the menu bar, the Dock and the window. Settings lets you show it in dollars or as a percent.",
     "On Pro or Max with usage credits turned on, the window adds a Usage credits row under your limits, and alerts tell you as your spending climbs.",

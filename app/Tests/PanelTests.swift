@@ -95,6 +95,13 @@ final class PanelTests: XCTestCase {
                     }
                 }
                 try capture(view, name:name+"-"+suffix, folder:folder, record:record, theme:theme)
+                if name == "credits" {
+                    // A credits-only account has no 5-hour or weekly limits, so those choices are hidden (Nav, 2026-12-07).
+                    for pane in [SettingsPane.menu, .dock] {
+                        let settings = DisplaySettings(preferences:preferences,store:store,pane:pane).environment(\.colorScheme,theme)
+                        try capture(settings,name:"credits-settings-"+String(describing: pane)+"-"+suffix,folder:folder,record:record,theme:theme)
+                    }
+                }
                 if name == "normal" {
                     if record {
                         let delegate = try XCTUnwrap(NSApp.delegate as? AppDelegate)
@@ -224,6 +231,17 @@ final class PanelTests: XCTestCase {
             let image = DockIconRenderer.image(for: loading, size: 256)
             if let look, let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
                 try XCTUnwrap(rep.representation(using: .png, properties: [:])).write(to: look.appendingPathComponent("dock-loading-\(suffix).png"))
+            }
+            for countsDown in [true, false] {
+                let cap = SpendCap(spent: 179.52, cap: 2000, currency: "USD")
+                var credits = DockSnapshot(indicator: .value(cap.percent, "provider-claude-code"), thresholds: Thresholds(), session: cap.percent)
+                credits.spend = cap
+                credits.countsDown = countsDown
+                credits.light = suffix == "light"
+                let image = DockIconRenderer.image(for: credits, size: 256)
+                if let look, let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
+                    try XCTUnwrap(rep.representation(using: .png, properties: [:])).write(to: look.appendingPathComponent("dock-credits-\(countsDown ? "left" : "used")-\(suffix).png"))
+                }
             }
         }
     }
