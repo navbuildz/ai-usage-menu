@@ -282,6 +282,8 @@ extension ProviderTests {
         XCTAssertNil(cache.spendResetsAt, "the cache has no reset; the window falls back to the first of next month")
         XCTAssertEqual(cap.shown(left: false), "$180")
         XCTAssertEqual(cap.shown(left: true), "$1.8k")
+        XCTAssertEqual(cap.shown(left: true, symbol: false), "1.8k")
+        XCTAssertEqual(cap.shown(left: false, symbol: false), "180")
         XCTAssertEqual(cap.full(cap.spent), "$179.60")
         // Without the limit object, the cap still comes from extra_usage.
         let text = try XCTUnwrap(String(data: data, encoding: .utf8))

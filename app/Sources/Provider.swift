@@ -48,7 +48,7 @@ struct SpendCap: Codable, Equatable {
     var left: Double { max(0, cap - spent) }
     var percent: Double { cap > 0 ? min(100, max(0, spent / cap * 100)) : 0 }
 
-    private var symbol: String {
+    var symbol: String {
         if currency.uppercased() == "USD" { return "$" }
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
@@ -57,8 +57,9 @@ struct SpendCap: Codable, Equatable {
     }
 
     /// "$180", "$1.8k", "$12k": short enough for the menu bar and the Dock.
-    func short(_ amount: Double) -> String {
+    func short(_ amount: Double, symbol showsSymbol: Bool = true) -> String {
         let value = max(0, amount)
+        let symbol = showsSymbol ? self.symbol : ""
         if value < 999.5 { return symbol + String(Int(value.rounded())) }
         let thousands = value / 1000
         let text = thousands < 9.95 ? String(format: "%.1f", (thousands * 10).rounded() / 10) : String(Int(thousands.rounded()))
@@ -75,7 +76,7 @@ struct SpendCap: Codable, Equatable {
     }
 
     /// The short amount the menu bar and Dock show: spent, or left when the app shows what is left.
-    func shown(left showsLeft: Bool) -> String { short(showsLeft ? left : spent) }
+    func shown(left showsLeft: Bool, symbol showsSymbol: Bool = true) -> String { short(showsLeft ? left : spent, symbol: showsSymbol) }
 }
 
 struct DetailRow: Codable { let label: String; let value: String }
