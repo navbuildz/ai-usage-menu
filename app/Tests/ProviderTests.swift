@@ -107,6 +107,15 @@ final class ProviderTests: XCTestCase {
         XCTAssertEqual(merged.state, .limitReached("session"))
     }
 
+    // 2026-12-12: with a group's weekly limit used up, agy marks its 5-hour bucket "disabled".
+    func testAntigravityPausedFiveHour() {
+        let json = #"{"command":{"name":"usage","data":{"groups":[{"name":"Claude and GPT models","buckets":[{"id":"3p-weekly","window":"weekly","remaining_fraction":0,"reset_time":"2026-12-15T18:24:43Z"},{"id":"3p-5h","window":"5h","disabled":true,"remaining_fraction":1}]},{"name":"Gemini Models","buckets":[{"id":"gemini-5h","window":"5h","remaining_fraction":1,"reset_time":"2026-12-12T21:18:49Z"}]}]}}}"#
+        let limits = AntigravityParser.parse(json, now: ISO8601DateFormatter().date(from: "2026-12-12T16:18:49Z")!).limits
+        XCTAssertEqual(limits.map(\.label), ["Claude and GPT models · Weekly", "Claude and GPT models · 5-hour", "Gemini models · 5-hour"])
+        XCTAssertEqual(limits.map { $0.paused == true }, [false, true, false])
+        XCTAssertEqual(limits[0].usedPercent, 100)
+    }
+
     /// Antigravity's own /usage answer (agy 1.5.24, 2026-12-05): two groups, each a 5-hour and a weekly
     /// window as fraction LEFT; a 1970 reset time means the window has not started.
     func testAntigravityUsage() throws {

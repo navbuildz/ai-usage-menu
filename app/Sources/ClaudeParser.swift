@@ -53,6 +53,7 @@ enum ClaudeParser {
         var unknown: [String] = []
         var index: Int?
         var overages = false
+        var unread: [String] = []
         for raw in text.components(separatedBy: .newlines) {
             let line = raw.trimmingCharacters(in: .whitespaces)
             if line.isEmpty || line == "What's contributing to your usage?" || line.hasPrefix("Approximate ·") ||
@@ -65,11 +66,13 @@ enum ClaudeParser {
                 result.refreshError = line
                 continue
             }
-            if let f = fields(#"^(.+?):\s*(\d+(?:\.\d+)?)% used\s*·\s*resets (.+) \(([^()]+)\)$"#, line),
+            // Claude Code 2.1.340 added progress between the percent and the reset ("6% used · 2h 15m
+            // of 5h · resets ..." and "87% used · day 7 of 7 · resets ..."), so any "· text" in between is skipped.
+            if let f = fields(#"^(.+?):\s*(\d+(?:\.\d+)?)% used\s*·\s*(?:[^·]*·\s*)*?resets (.+) \(([^()]+)\)$"#, line),
                let pct = Double(f[1]), pct >= 0, let date = reset(f[2], zone: f[3], after: now) {
                 // Past a limit, usage can run over 100% (Claude Code documents this); show it as full.
                 result.limits.append(.init(label: f[0], usedPercent: min(pct, 100), resetsAt: date, windowMinutes: nil, source: "Claude Code"))
-            } else if let f = fields(#"^(Current [^:]+):\s*(\d+(?:\.\d+)?)% used$"#, line), let pct = Double(f[1]), pct >= 0 {
+            } else if let f = fields(#"^(Current [^:]+):\s*(\d+(?:\.\d+)?)% used(?:\s*·\s*[^·]*)*$"#, line), let pct = Double(f[1]), pct >= 0 {
                 // Right after a reset Claude Code prints the window with no reset time until the next
                 // window starts ("Current session: 0% used", seen 2026-11-25 12:10 to 12:16).
                 result.limits.append(.init(label: f[0], usedPercent: min(pct, 100), resetsAt: nil, windowMinutes: nil, source: "Claude Code"))
@@ -89,6 +92,8 @@ enum ClaudeParser {
                 if values.count != items.count { unknown.append(raw) }
             } else {
                 if line.hasPrefix("Last ") { index = nil }
+                // A line that looks like a limit but didn't parse means the format changed.
+                if line.range(of: #"\d% used|^Current [^:]+:"#, options: .regularExpression) != nil { unread.append(line) }
                 unknown.append(raw)
             }
         }
@@ -120,6 +125,7 @@ enum ClaudeParser {
             if !unknown.isEmpty { result.rawText = unknown.joined(separator: "\n") }
         }
         result.breakdown = periods.isEmpty ? nil : periods
+        if !unread.isEmpty { result.formatNotice = unread.joined(separator: "\n") }
         return result
     }
 }

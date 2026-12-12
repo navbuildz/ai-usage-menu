@@ -27,6 +27,9 @@ struct LimitWindow: Codable {
     /// Set for a dollar spend cap (Claude usage credits on work and enterprise accounts), where the
     /// percent is spent over cap. Nil for session and weekly windows.
     var spend: SpendCap? = nil
+    /// True when the tool says this window doesn't apply right now: Antigravity pauses a group's
+    /// 5-hour limit while its weekly limit is used up (2026-12-12).
+    var paused: Bool? = nil
 
     /// Usage at `time`. Once the window's reset time has passed nothing has been used in the
     /// new window yet, so a known reading becomes 0 (Codex shows "100% left" then too).
@@ -103,6 +106,10 @@ struct ProviderSnapshot {
     var refreshError: String?
     /// True for a reading restored from the last time the app ran, shown until the first read lands.
     var restored = false
+    /// Set when the read worked only in part because the CLI printed its limits in a way the app
+    /// doesn't know: the lines it couldn't read, for "Copy details". The panel says so instead of
+    /// looking like a normal reading (Claude Code 2.1.340, 2026-12-11).
+    var formatNotice: String?
 }
 
 /// The last good reading per provider, saved so the menu bar and Dock show numbers the moment

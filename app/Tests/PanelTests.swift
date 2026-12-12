@@ -67,6 +67,13 @@ final class PanelTests: XCTestCase {
         planCredits.limits.append(ClaudeUsageCache.creditsWindow(SpendCap(spent: 42.10, cap: 100, currency: "USD"), resetsAt: nil, now: now))
         cases.append(("plan-with-credits", "claude", planCredits))
         cases.append(("unknown","claude",.init(asOf:now,state:.unknownFormat,rawText:"Unrecognized fixture output")))
+        // A partial read: only a per-model row parsed, so the window says the format changed (2026-12-11).
+        var partial = ProviderSnapshot(asOf: now, state: .ready)
+        partial.limits = [.init(label: "Current week (Fable)", usedPercent: 11, resetsAt: now.addingTimeInterval(79740), windowMinutes: nil, source: "Claude Code")]
+        partial.details = [.init(label: "Plan", value: "Claude subscription"), .init(label: "Claude Code", value: "2.1.340")]
+        partial = ClaudeUsageCache.flagPartial(partial)
+        XCTAssertNotNil(partial.formatNotice)
+        cases.append(("format-changed", "claude", partial))
         // The same readings with "Show usage as: Left" (Nav, 2026-12-03).
         cases += [("normal-left","claude",normal),("codex-plan-left","codex",codex),("limit-reached-left","codex",reached),("stale-left","codex",stale)]
         let preferences = DisplayPreferences(defaults: UserDefaults(suiteName:"ai.aiusagemenu.tests.panel")!)

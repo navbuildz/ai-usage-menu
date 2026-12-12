@@ -26,6 +26,7 @@ enum AntigravityParser {
         var window: String?
         var remaining_fraction: Double?
         var reset_time: String?
+        var disabled: Bool?
     }
 
     /// Antigravity reports what is LEFT in each window; the app stores what is used, like the others.
@@ -58,8 +59,10 @@ enum AntigravityParser {
                 let reset = date(bucket.reset_time).flatMap { $0.timeIntervalSince1970 > 86400 ? $0 : nil }
                 let used = bucket.remaining_fraction.flatMap { $0.isFinite ? min(100, max(0, (1 - $0) * 100)) : nil }
                 // A window that has not started has nothing used, even if a fraction is missing.
+                // "disabled": the 5-hour limit doesn't apply while the group's weekly limit is used up.
                 result.limits.append(.init(label: name + " · " + window, usedPercent: reset == nil ? (used ?? 0) : used,
-                                           resetsAt: reset, windowMinutes: minutes, source: "Antigravity /usage"))
+                                           resetsAt: reset, windowMinutes: minutes, source: "Antigravity /usage",
+                                           paused: bucket.disabled == true ? true : nil))
             }
         }
         if result.limits.isEmpty { return .init(asOf: now, state: .unknownFormat, rawText: String(output.prefix(2000))) }

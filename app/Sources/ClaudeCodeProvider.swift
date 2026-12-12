@@ -161,7 +161,13 @@ actor ClaudeCodeProvider: Provider {
             var snapshot = ClaudeParser.parse(body.isEmpty ? output.stderr : body, now: Date())
             // /usage prints Claude Code's cached figures, then refreshes the cache. Use the refreshed
             // session and weekly numbers when this run wrote them, so the app is never one read behind.
-            if let cache = ClaudeUsageCache.read(), cache.fetchedAt >= started.addingTimeInterval(-1) {
+            let fresh = ClaudeUsageCache.read().flatMap { $0.fetchedAt >= started.addingTimeInterval(-1) ? $0 : nil }
+            // Claude Code's cache is the main source for the session and weekly figures: it is the data
+            // /usage draws, and its shape has held while the printed text changed (2.1.340, 2026-12-11).
+            // When the text isn't understood at all but this run refreshed the cache, the limits come
+            // from the cache and the panel says the format changed.
+            if let fresh { snapshot = ClaudeUsageCache.recover(snapshot, from: fresh) }
+            if let cache = fresh {
                 snapshot.limits = ClaudeUsageCache.apply(cache, to: snapshot.limits)
                 // A Pro or Max plan with usage credits turned on spends dollars once a limit runs out:
                 // show the credits as one more row under the plan limits (Nav, 2026-12-07). The menu bar
@@ -194,7 +200,7 @@ actor ClaudeCodeProvider: Provider {
                 version = result.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
             }
             if let version { snapshot.details.append(.init(label: "Claude Code", value: version)) }
-            return snapshot
+            return ClaudeUsageCache.flagPartial(snapshot)
         } catch LocalCommand.Failure.timedOut { return .init(asOf: Date(), state: .timedOut) }
         catch { return .init(asOf: Date(), state: .failed(error.localizedDescription)) }
     }
@@ -307,9 +313,45 @@ struct ClaudeUsageCache: Equatable {
         return ISO8601DateFormatter().date(from: trimmed)
     }
 
+    /// Text the app doesn't understand, from a run that refreshed the cache: the limits come from the
+    /// cache and the panel says the format changed. Any other snapshot is returned unchanged.
+    static func recover(_ snapshot: ProviderSnapshot, from cache: ClaudeUsageCache) -> ProviderSnapshot {
+        guard snapshot.limits.isEmpty, snapshot.state == .unknownFormat, cache.session != nil || cache.weekly != nil else { return snapshot }
+        var result = snapshot
+        result.formatNotice = snapshot.formatNotice ?? snapshot.rawText ?? ""
+        result.limits = apply(cache, to: [], fillMissing: true)
+        result.state = .ready
+        result.rawText = nil
+        result.details = [.init(label: "Plan", value: "Claude subscription")]
+        return result
+    }
+
+    /// Per-model rows with no session or weekly row from the text or the cache: a partial read.
+    static func flagPartial(_ snapshot: ProviderSnapshot) -> ProviderSnapshot {
+        let labels = snapshot.limits.map { $0.label.lowercased() }
+        guard snapshot.formatNotice == nil, !labels.contains("current session"), !labels.contains("current week (all models)"),
+              labels.contains(where: { $0.hasPrefix("current week (") }) else { return snapshot }
+        var result = snapshot
+        result.formatNotice = snapshot.rawText ?? ""
+        return result
+    }
+
     /// Replaces the session and all-models weekly figures; per-model windows keep the printed values.
-    static func apply(_ cache: ClaudeUsageCache, to limits: [LimitWindow]) -> [LimitWindow] {
-        limits.map { limit in
+    /// A session or weekly row the printed text lost (a format change, 2026-12-11) comes from the cache,
+    /// so the menu bar and Dock never go blank while the panel still shows a per-model row.
+    /// With no printed limits, rows are added only when `fillMissing` is set: an empty list also means
+    /// a plan with no session or weekly limits, which must stay that way.
+    static func apply(_ cache: ClaudeUsageCache, to limits: [LimitWindow], fillMissing: Bool = false) -> [LimitWindow] {
+        var missing: [LimitWindow] = []
+        let labels = Set(limits.map { $0.label.lowercased() })
+        let fill = fillMissing || !limits.isEmpty
+        if fill, !labels.contains("current session"), let s = cache.session {
+            missing.append(LimitWindow(label: "Current session", usedPercent: s.percent, resetsAt: s.resetsAt, windowMinutes: nil, source: "Claude Code"))
+        }
+        if fill, !labels.contains("current week (all models)"), let w = cache.weekly {
+            missing.append(LimitWindow(label: "Current week (all models)", usedPercent: w.percent, resetsAt: w.resetsAt, windowMinutes: nil, source: "Claude Code"))
+        }
+        return missing + limits.map { limit in
             let label = limit.label.lowercased()
             let fresh: Window? = label == "current session" ? cache.session
                 : label == "current week (all models)" ? cache.weekly : nil

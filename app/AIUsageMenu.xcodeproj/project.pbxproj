@@ -57,6 +57,7 @@
 		951EBBC34460FCD67463FB29 /* UpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C315B9D2ED0AC18A2769AE26 /* UpdateService.swift */; };
 		9A6AB9D724D51E6D4E5AC025 /* usage-30-128.png in Resources */ = {isa = PBXBuildFile; fileRef = 10021DCC4FF53DD68BAB1B0A /* usage-30-128.png */; };
 		9D5E658C77993508F99C33B9 /* usage-94-32.png in Resources */ = {isa = PBXBuildFile; fileRef = 43EBDE88E836C54BAAA7F16D /* usage-94-32.png */; };
+		9E42D6E06FDAA198512AA97D /* ClaudeFormatFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D1EC6DF29165B62E7CC57FE /* ClaudeFormatFixtures.swift */; };
 		9FA5B6B70987A8FFD8C61A03 /* two-numbers-light-128.png in Resources */ = {isa = PBXBuildFile; fileRef = 54039F2C0EA37CCD40D588A4 /* two-numbers-light-128.png */; };
 		A02FF63B1DB66D3F770156A8 /* UsageDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30C1B4901C696AACBF74A96 /* UsageDetails.swift */; };
 		A07292B285DB37C4E43ED4F8 /* claude-api-key.txt in Resources */ = {isa = PBXBuildFile; fileRef = C65E7EC2A17D399EB29531A0 /* claude-api-key.txt */; };
@@ -138,6 +139,7 @@
 		90A390712ABFAD3DCFD18B23 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		972786359BE0C5B36A6C1987 /* codex-stale-32.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "codex-stale-32.png"; sourceTree = "<group>"; };
 		999F35FD7AA0DCA23EA36509 /* antigravity-usage.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "antigravity-usage.json"; sourceTree = "<group>"; };
+		9D1EC6DF29165B62E7CC57FE /* ClaudeFormatFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeFormatFixtures.swift; sourceTree = "<group>"; };
 		A2E1308D85A1649464AA3743 /* auth-apikey.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "auth-apikey.json"; sourceTree = "<group>"; };
 		A30C1B4901C696AACBF74A96 /* UsageDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageDetails.swift; sourceTree = "<group>"; };
 		A3E6E61B65C5FF87F7DFBA94 /* SoakTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoakTests.swift; sourceTree = "<group>"; };
@@ -196,6 +198,7 @@
 		15B0EFE4982D909CE56F2195 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				9D1EC6DF29165B62E7CC57FE /* ClaudeFormatFixtures.swift */,
 				098286F2261C1F4226182F4C /* DisplayTests.swift */,
 				5002F7E90C66DC883CB9AB0F /* HardeningTests.swift */,
 				69F55108DC3A9AC626DCA632 /* MenuBarRenderTests.swift */,
@@ -485,6 +488,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9E42D6E06FDAA198512AA97D /* ClaudeFormatFixtures.swift in Sources */,
 				7D2478BAD7F2D54C6A7612E9 /* DisplayTests.swift in Sources */,
 				21C379269293AD4632C517E9 /* HardeningTests.swift in Sources */,
 				3C4A9EF15B5B4239D3A27A37 /* MenuBarRenderTests.swift in Sources */,
@@ -633,7 +637,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				ENABLE_APP_SANDBOX = NO;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -642,7 +646,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.4.1;
+				MARKETING_VERSION = 1.4.2;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.aiusagemenu.app;
 				PRODUCT_NAME = "AI Usage Menu";
 				SDKROOT = macosx;
@@ -656,7 +660,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				ENABLE_APP_SANDBOX = NO;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -665,7 +669,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.4.1;
+				MARKETING_VERSION = 1.4.2;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.aiusagemenu.app;
 				PRODUCT_NAME = "AI Usage Menu";
 				SDKROOT = macosx;

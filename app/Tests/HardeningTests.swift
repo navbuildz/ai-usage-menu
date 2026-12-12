@@ -249,6 +249,37 @@ final class HardeningTests: XCTestCase {
         XCTAssertNil(ClaudeUsageCache.decode(Data(#"{"numStartups":3}"#.utf8)))
     }
 
+    // 2026-12-11: Claude Code 2.1.340 prints progress before the reset. Only the per-model row parsed,
+    // so the menu bar and Dock went blank while the panel showed "Weekly · Fable".
+    func testClaudeProgressTextBeforeReset() throws {
+        let now = date("2026-12-11T17:25:00Z")
+        let text = """
+        You are currently using your subscription to power your Claude Code usage
+
+        Current session: 6% used · 2h 15m of 5h · resets Dec 11 at 11:40am (America/Los_Angeles)
+        Current week (all models): 87% used · day 7 of 7 · resets Dec 12 at 7am (America/Los_Angeles)
+        Current week (Fable): 11% used · resets Dec 12 at 7am (America/Los_Angeles)
+        Current session: 0% used · 0m of 5h
+        """
+        let limits = ClaudeParser.parse(text, now: now).limits
+        XCTAssertEqual(limits.map(\.label), ["Current session", "Current week (all models)", "Current week (Fable)", "Current session"])
+        XCTAssertEqual(limits.map(\.usedPercent), [6, 87, 11, 0])
+        XCTAssertEqual(limits[0].resetsAt, date("2026-12-11T19:40:00Z"))
+        XCTAssertEqual(limits[1].resetsAt, date("2026-12-12T15:00:00Z"))
+        XCTAssertNil(limits[3].resetsAt)
+    }
+
+    // A session or weekly row the printed text lost comes from Claude Code's cache, ahead of per-model rows.
+    func testCacheFillsMissingSessionAndWeekly() {
+        let cache = ClaudeUsageCache(fetchedAt: Date(), session: .init(percent: 6, resetsAt: date("2026-12-11T19:40:00Z")),
+                                     weekly: .init(percent: 87, resetsAt: date("2026-12-12T15:00:00Z")))
+        let fable = LimitWindow(label: "Current week (Fable)", usedPercent: 11, resetsAt: date("2026-12-12T15:00:00Z"), windowMinutes: nil, source: "Claude Code")
+        let merged = ClaudeUsageCache.apply(cache, to: [fable])
+        XCTAssertEqual(merged.map(\.label), ["Current session", "Current week (all models)", "Current week (Fable)"])
+        XCTAssertEqual(merged.map(\.usedPercent), [6, 87, 11])
+        XCTAssertTrue(ClaudeUsageCache.apply(cache, to: []).isEmpty)
+    }
+
     // 2026-11-23: Claude Code was chosen, its read failed, and the menu bar showed Codex's number.
     @MainActor func testChosenProviderIsNeverSwappedForAnother() async {
         struct Fixed: Provider {
