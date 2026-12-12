@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2 | 2026-12-12
+
+- Fixed the menu bar and Dock going blank for Claude after Claude Code 2.1.340 changed how /usage prints your limits. The window only showed the per-model weekly row.
+- If Claude Code changes its format again, your session and weekly numbers keep showing, and the window tells you when some of it couldn't be read.
+- When Antigravity pauses a 5-hour limit because that group's weekly limit is used up, the window now says it doesn't apply until the weekly limit resets.
+
 ## 1.4.1 | 2026-12-07
 
 - On a work or enterprise Claude account with usage credits, Settings no longer shows the 5-hour and weekly choices for the menu bar and Dock. It shows what you're tracking instead, such as $179.52 of $2,000.00, resets Jan 1, with the dollars or percent choice.

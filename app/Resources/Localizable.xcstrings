@@ -1,6 +1,15 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "$" : {
+
+    },
+    "%" : {
+
+    },
+    "%@ changed how it shows usage, so some limits may be missing. An app update will fix it; check for one in Settings." : {
+
+    },
     "%@ requests · %@ sessions" : {
       "localizations" : {
         "en" : {
@@ -85,7 +94,16 @@
     "Browse…" : {
 
     },
+    "Check again" : {
+
+    },
     "Check for Updates…" : {
+
+    },
+    "Checking…" : {
+
+    },
+    "Claude shows its usage credits. These choices apply to your other providers." : {
 
     },
     "Click Update to download and install it." : {
@@ -261,16 +279,13 @@
     "Show usage as" : {
 
     },
+    "Show usage credits as" : {
+
+    },
     "Source code" : {
 
     },
     "Step %lld of 3" : {
-
-    },
-    "Test" : {
-
-    },
-    "Testing…" : {
 
     },
     "The ring fills green, then amber, then red as you use your plan." : {

@@ -243,6 +243,16 @@ struct UsageView: View {
                                 }
                             }
                     }
+                    if let notice = snapshot.formatNotice {
+                        Label("\(provider.displayName) changed how it shows usage, so some limits may be missing. An app update will fix it; check for one in Settings.", systemImage: "exclamationmark.triangle")
+                            .font(.caption).foregroundStyle(Color("danger"))
+                            .help(notice)
+                            .contextMenu {
+                                if !notice.isEmpty {
+                                    Button("Copy details") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(notice, forType: .string) }
+                                }
+                            }
+                    }
                     if snapshot.restored, snapshot.failedReads == 0 {
                         Label("From when the app last ran, \(relative(snapshot.asOf, now)). Reading \(provider.displayName) now…", systemImage: "clock.arrow.circlepath")
                             .font(.caption).foregroundStyle(Color("textSecondary"))
@@ -394,7 +404,7 @@ private struct LimitRow: View {
         let fraction = showsLeft ? (percent == nil ? 0 : 1 - usedFraction) : usedFraction
         let elapsed = Pace.elapsedFraction(limit, at: now).map { showsLeft ? 1 - $0 : $0 }
         let pace = stale ? nil : Pace.evaluate(limit, at: now)
-        let reset: String = limit.resetsAt.map { date in
+        let reset: String = limit.paused == true ? "Doesn't apply until the weekly limit resets." : limit.resetsAt.map { date in
             date <= now ? "Reset. The next window starts when you use \(provider)." : "Resets in " + countdown(date, now) + " · " + resetClock(date, now)
         } ?? (percent == 0 ? "The next window starts when you use \(provider)." : "Reset time unavailable")
         HStack(spacing: 14) {
