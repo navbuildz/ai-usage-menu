@@ -11,14 +11,22 @@ enum ClaudeParser {
 
     static func reset(_ text: String, zone: String, after now: Date) -> Date? {
         guard let timeZone = TimeZone(identifier: zone),
-              let f = fields(#"^([A-Za-z]{3}) (\d{1,2}) at (\d{1,2})(?::(\d{2}))?\s*(am|pm)$"#, text),
+              let f = fields(#"^([A-Za-z]{3}) (\d{1,2})(?:,\s*(\d{4}))? at (\d{1,2})(?::(\d{2}))?\s*(am|pm)$"#, text),
               let month = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].firstIndex(of: f[0].lowercased()),
               let day = Int(f[1]), (1...31).contains(day),
-              let hour = Int(f[2]), (1...12).contains(hour),
-              let minute = Int(f[3].isEmpty ? "0" : f[3]), minute < 60 else { return nil }
+              let hour = Int(f[3]), (1...12).contains(hour),
+              let minute = Int(f[4].isEmpty ? "0" : f[4]), minute < 60 else { return nil }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        var components = DateComponents(month: month + 1, day: day, hour: hour % 12 + (f[4].lowercased() == "pm" ? 12 : 0), minute: minute, second: 0)
+        var components = DateComponents(month: month + 1, day: day, hour: hour % 12 + (f[5].lowercased() == "pm" ? 12 : 0), minute: minute, second: 0)
+        if let explicitYear = Int(f[2]) {
+            components.year = explicitYear
+            guard let candidate = calendar.date(from: components),
+                  calendar.date(candidate, matchesComponents: components) else { return nil }
+            if candidate > now { return candidate }
+            if let repeated = calendar.nextDate(after: candidate.addingTimeInterval(-1), matching: components, matchingPolicy: .strict, repeatedTimePolicy: .last), repeated > now { return repeated }
+            return candidate
+        }
         let year = calendar.component(.year, from: now)
         var passed: Date?
         for candidateYear in (year - 1)...(year + 1) {

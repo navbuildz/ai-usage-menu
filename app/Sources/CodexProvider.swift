@@ -23,6 +23,8 @@ enum CodexParser {
         var limit_id: String?
         var primary: Window?
         var secondary: Window?
+        var primary_window: Window?
+        var secondary_window: Window?
         var plan_type: String?
         var credits: Credits?
         var rate_limit_reached_type: String?
@@ -47,7 +49,7 @@ enum CodexParser {
         var result = ProviderSnapshot(asOf: date, state: .ready)
         guard let limits = event.payload.rate_limits else { result.state = .noLimits; return result }
         if let id = limits.limit_id, id != "codex" { return nil }
-        for window in [limits.primary, limits.secondary].compactMap({ $0 }) {
+        for window in [limits.primary ?? limits.primary_window, limits.secondary ?? limits.secondary_window].compactMap({ $0 }) {
             let label: String
             switch window.window_minutes {
             case 300: label = "Session"
