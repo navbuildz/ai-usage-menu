@@ -79,6 +79,10 @@ final class ProviderTests: XCTestCase {
         XCTAssertEqual(ClaudeParser.reset("Nov 1 at 1:30am",zone: zone, after: iso.date(from:"2026-11-01T05:45:00Z")!),iso.date(from:"2026-11-01T06:30:00Z"))
         XCTAssertNil(ClaudeParser.reset("Feb 31 at 7am",zone: zone,after: winter))
         XCTAssertNil(ClaudeParser.reset("Apr 1 at 7am",zone: "invalid",after: winter))
+        // Explicit year when a reset crosses New Year's (Claude Code 2.1.358, 2026-12-28).
+        let dec28 = iso.date(from: "2026-12-28T20:20:00Z")!
+        XCTAssertEqual(ClaudeParser.reset("Jan 2, 2027 at 7am", zone: "America/Los_Angeles", after: dec28), iso.date(from: "2027-01-02T15:00:00Z"))
+        XCTAssertNil(ClaudeParser.reset("Feb 29, 2027 at 7am", zone: "America/Los_Angeles", after: dec28))
     }
 
     /// Codex refuses a turn at the limit without logging a new reading (2026-12-02: last reading 99%,
@@ -155,6 +159,11 @@ final class ProviderTests: XCTestCase {
         XCTAssertNil(reached.limits.first?.percent(at:now))
         XCTAssertEqual(reached.details.last?.value,"Unlimited")
         XCTAssertNil(CodexParser.parse(Data(text.replacingOccurrences(of: "token_count", with:"other").utf8)))
+        // Codex schema alias: primary_window / secondary_window.
+        let aliased = text.replacingOccurrences(of: "\"primary\":", with: "\"primary_window\":").replacingOccurrences(of: "\"secondary\":", with: "\"secondary_window\":")
+        let fromAlias = try XCTUnwrap(CodexParser.parse(Data(aliased.utf8)))
+        XCTAssertEqual(fromAlias.limits.map(\.label), ["Session", "Weekly"])
+        XCTAssertEqual(fromAlias.limits.last?.percent(at: now), 14)
     }
 
     func testAuxiliaryQuotaDoesNotHideCodexWindows() throws {
@@ -349,6 +358,24 @@ extension ProviderTests {
         let cache = try XCTUnwrap(ClaudeUsageCache.decode(Data(json.utf8)))
         XCTAssertEqual(cache.session?.percent, 18)
         XCTAssertNil(cache.spend)
+    }
+
+    func testCacheLimitsArrayFallbackAndScopedModel() throws {
+        let json = #"{"cachedUsageUtilization":{"fetchedAtMs":1798489233779,"utilization":{"five_hour":null,"seven_day":null,"limits":["#
+            + #"{"kind":"session","percent":61,"resets_at":"2026-12-28T20:40:00+00:00"},"#
+            + #"{"kind":"weekly_all","percent":33,"resets_at":"2027-01-02T15:00:00+00:00"},"#
+            + #"{"kind":"weekly_scoped","percent":44,"resets_at":"2027-01-02T15:00:00+00:00","scope":{"model":{"display_name":"Fable"}}}]}}}"#
+        let cache = try XCTUnwrap(ClaudeUsageCache.decode(Data(json.utf8)))
+        XCTAssertEqual(cache.session?.percent, 61)
+        XCTAssertEqual(cache.weekly?.percent, 33)
+        XCTAssertEqual(cache.scoped.count, 1)
+        XCTAssertEqual(cache.scoped.first?.label, "Current week (Fable)")
+        XCTAssertEqual(cache.scoped.first?.window.percent, 44)
+        XCTAssertEqual(cache.scoped.first?.window.resetsAt, ISO8601DateFormatter().date(from: "2027-01-02T15:00:00Z"))
+        let filled = ClaudeUsageCache.apply(cache, to: [], fillMissing: true)
+        XCTAssertEqual(filled.map(\.label), ["Current session", "Current week (all models)", "Current week (Fable)"])
+        XCTAssertEqual(filled.map(\.usedPercent), [61, 33, 44])
+        XCTAssertGreaterThanOrEqual(ClaudeCodeProvider.usageTimeout, 60)
     }
 
     func testCreditsWindowAndMoney() throws {

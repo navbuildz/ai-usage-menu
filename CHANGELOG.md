@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3 | 2026-12-28
+
+- Fixed Claude Code refreshes timing out on Macs with busy 7-day histories, where the app kept showing "Couldn't refresh" even though Claude Code was working.
+- Fixed weekly reset times that cross into the next year (such as Jan 2, 2027) on per-model Claude rows, and added support for Claude Code 2.1.358's cached per-model limits.
+- CLI version in the Claude tab now updates automatically after Claude Code updates in the background, without restarting the app.
+
 ## 1.4.2 | 2026-12-12
 
 - Fixed the menu bar and Dock going blank for Claude after Claude Code 2.1.340 changed how /usage prints your limits. The window only showed the per-model weekly row.

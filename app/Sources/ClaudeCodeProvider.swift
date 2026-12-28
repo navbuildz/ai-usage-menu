@@ -80,6 +80,7 @@ enum LocalCommand {
 actor ClaudeCodeProvider: Provider {
     let id = "claude", displayName = "Claude Code", glyph = "provider-claude-code"
     private var cached: URL?
+    private var resolvedTarget: String?
     private var version: String?
     private var attemptedShell = false
     private var lastOverride: String?
@@ -87,14 +88,22 @@ actor ClaudeCodeProvider: Provider {
     /// CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: it stops /usage from fetching usage at all, so Claude
     /// Code prints its cache, and prints no limits once that cache is about an hour old (found 2026-11-23).
     static let quietEnvironment = ["DISABLE_AUTOUPDATER": "1"]
+    /// `/usage` scans up to 7 days of local session logs for the breakdown, which can take ~55 s on
+    /// heavy histories (14,858 requests across 17 sessions, measured 2026-12-28). Runs off the
+    /// cooperative pool under single-flight protection, so a generous timeout never blocks the app.
+    static let usageTimeout: TimeInterval = 90
     private let workdir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/AI Usage Menu/claude-workdir")
 
     func resolve() async -> URL? {
         let override = UserDefaults.standard.string(forKey: "claudePath")
         if override != lastOverride || cached.map({ !LocalCommand.isRunnable($0.path) }) == true {
-            cached = nil; version = nil; attemptedShell = false; lastOverride = override
+            cached = nil; resolvedTarget = nil; version = nil; attemptedShell = false; lastOverride = override
         }
-        if let cached { return cached }
+        if let cached {
+            let target = cached.resolvingSymlinksInPath().path
+            if target != resolvedTarget { resolvedTarget = target; version = nil }
+            return cached
+        }
         var paths = [override, "~/.local/bin/claude", "~/.claude/local/claude", "/opt/homebrew/bin/claude", "/usr/local/bin/claude"].compactMap { $0 }
         paths = paths.map { ($0 as NSString).expandingTildeInPath }
         if let found = paths.first(where: LocalCommand.isRunnable) {
@@ -109,6 +118,7 @@ actor ClaudeCodeProvider: Provider {
         if cached == nil, let bundled = Self.desktopBundledCLIs().first(where: LocalCommand.isRunnable) {
             cached = URL(fileURLWithPath: bundled)
         }
+        resolvedTarget = cached?.resolvingSymlinksInPath().path
         return cached
     }
 
@@ -155,7 +165,7 @@ actor ClaudeCodeProvider: Provider {
         let started = Date()
         do {
             try FileManager.default.createDirectory(at: workdir, withIntermediateDirectories: true)
-            let output = try await LocalCommand.runOffPool(binary, ["-p","/usage","--output-format","json","--no-session-persistence","--strict-mcp-config","--mcp-config",#"{"mcpServers":{}}"#,"--setting-sources","project,local"], in: workdir, extraEnvironment: Self.quietEnvironment)
+            let output = try await LocalCommand.runOffPool(binary, ["-p","/usage","--output-format","json","--no-session-persistence","--strict-mcp-config","--mcp-config",#"{"mcpServers":{}}"#,"--setting-sources","project,local"], in: workdir, timeout: Self.usageTimeout, extraEnvironment: Self.quietEnvironment)
             struct Envelope: Decodable { let result: String }
             let body = (try? JSONDecoder().decode(Envelope.self, from: Data(output.stdout.utf8)))?.result ?? output.stdout
             var snapshot = ClaudeParser.parse(body.isEmpty ? output.stderr : body, now: Date())
@@ -210,9 +220,12 @@ actor ClaudeCodeProvider: Provider {
 /// Only the cachedUsageUtilization field is decoded; the rest of the file is never read into memory as values.
 struct ClaudeUsageCache: Equatable {
     struct Window: Equatable { let percent: Double; let resetsAt: Date? }
+    struct Scoped: Equatable { let label: String; let window: Window }
     let fetchedAt: Date
     let session: Window?
     let weekly: Window?
+    /// Per-model weekly windows from utilization.limits (Claude Code 2.1.358+, 2026-12-28).
+    var scoped: [Scoped] = []
     /// Usage credits with a cap (work and enterprise accounts), and when the cap resets.
     var spend: SpendCap? = nil
     var spendResetsAt: Date? = nil
@@ -224,28 +237,51 @@ struct ClaudeUsageCache: Equatable {
 
     static func decode(_ data: Data) -> ClaudeUsageCache? {
         struct Raw: Decodable { let utilization: Double?; let resets_at: String? }
+        struct LimitItem: Decodable {
+            struct Scope: Decodable {
+                struct Model: Decodable { let display_name: String? }
+                let model: Model?
+            }
+            let kind: String?
+            let percent: Double?
+            let resets_at: String?
+            let scope: Scope?
+        }
         struct Utilization: Decodable {
             let five_hour: Raw?; let seven_day: Raw?
+            let limits: [LimitItem]?
             let spend: Spend?; let extra_usage: ExtraUsage?
             // A block whose shape changed must not throw away the session and weekly figures.
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 five_hour = try? c.decodeIfPresent(Raw.self, forKey: .five_hour)
                 seven_day = try? c.decodeIfPresent(Raw.self, forKey: .seven_day)
+                limits = try? c.decodeIfPresent([LimitItem].self, forKey: .limits)
                 spend = try? c.decodeIfPresent(Spend.self, forKey: .spend)
                 extra_usage = try? c.decodeIfPresent(ExtraUsage.self, forKey: .extra_usage)
             }
-            enum CodingKeys: String, CodingKey { case five_hour, seven_day, spend, extra_usage }
+            enum CodingKeys: String, CodingKey { case five_hour, seven_day, limits, spend, extra_usage }
         }
         struct Cache: Decodable { let fetchedAtMs: Double; let utilization: Utilization }
         struct File: Decodable { let cachedUsageUtilization: Cache? }
         guard let cache = (try? JSONDecoder().decode(File.self, from: data))?.cachedUsageUtilization else { return nil }
-        func window(_ raw: Raw?) -> Window? {
-            guard let value = raw?.utilization, value >= 0, value.isFinite else { return nil }
-            return Window(percent: min(value, 100), resetsAt: raw?.resets_at.flatMap(date))
+        func window(_ value: Double?, _ resetsAt: String?) -> Window? {
+            guard let value, value >= 0, value.isFinite else { return nil }
+            return Window(percent: min(value, 100), resetsAt: resetsAt.flatMap(date))
+        }
+        let items = cache.utilization.limits ?? []
+        let session = window(cache.utilization.five_hour?.utilization, cache.utilization.five_hour?.resets_at)
+            ?? items.first { $0.kind == "session" }.flatMap { window($0.percent, $0.resets_at) }
+        let weekly = window(cache.utilization.seven_day?.utilization, cache.utilization.seven_day?.resets_at)
+            ?? items.first { $0.kind == "weekly_all" }.flatMap { window($0.percent, $0.resets_at) }
+        let scoped: [Scoped] = items.compactMap { item in
+            guard item.kind == "weekly_scoped",
+                  let name = item.scope?.model?.display_name, !name.isEmpty,
+                  let win = window(item.percent, item.resets_at) else { return nil }
+            return Scoped(label: "Current week (\(name))", window: win)
         }
         var result = ClaudeUsageCache(fetchedAt: Date(timeIntervalSince1970: cache.fetchedAtMs / 1000),
-                                      session: window(cache.utilization.five_hour), weekly: window(cache.utilization.seven_day))
+                                      session: session, weekly: weekly, scoped: scoped)
         if let (cap, reset) = spendCap(spend: cache.utilization.spend, extra: cache.utilization.extra_usage) {
             result.spend = cap
             result.spendResetsAt = reset
@@ -351,13 +387,18 @@ struct ClaudeUsageCache: Equatable {
         if fill, !labels.contains("current week (all models)"), let w = cache.weekly {
             missing.append(LimitWindow(label: "Current week (all models)", usedPercent: w.percent, resetsAt: w.resetsAt, windowMinutes: nil, source: "Claude Code"))
         }
-        return missing + limits.map { limit in
+        let scopedByLabel = Dictionary(uniqueKeysWithValues: cache.scoped.map { ($0.label.lowercased(), $0.window) })
+        let updated = limits.map { limit -> LimitWindow in
             let label = limit.label.lowercased()
             let fresh: Window? = label == "current session" ? cache.session
-                : label == "current week (all models)" ? cache.weekly : nil
+                : label == "current week (all models)" ? cache.weekly : scopedByLabel[label]
             guard let fresh else { return limit }
             return LimitWindow(label: limit.label, usedPercent: fresh.percent, resetsAt: fresh.resetsAt ?? limit.resetsAt,
                                windowMinutes: limit.windowMinutes, source: limit.source)
         }
+        let missingScoped = fill ? cache.scoped.filter { !labels.contains($0.label.lowercased()) }.map {
+            LimitWindow(label: $0.label, usedPercent: $0.window.percent, resetsAt: $0.window.resetsAt, windowMinutes: nil, source: "Claude Code")
+        } : []
+        return missing + updated + missingScoped
     }
 }

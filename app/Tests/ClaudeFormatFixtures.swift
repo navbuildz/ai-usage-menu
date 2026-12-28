@@ -75,6 +75,24 @@ enum ClaudeFormatFixtures {
           Top subagents: general-purpose 1%
           Top MCP servers: claude-in-chrome 7%, github 1%
         """, limits: [("Current session", 5), ("Current week (all models)", 0), ("Current week (Fable)", 0)], hasBreakdown: true),
+        // Year boundary: resets in the next calendar year include ", YYYY".
+        .init(version: "2.1.358, year boundary", captured: "2026-12-28T20:20:00Z", text: """
+        You are currently using your subscription to power your Claude Code usage
+
+        Current session: 61% used · 4h 41m of 5h · resets Dec 28 at 12:40pm (America/Los_Angeles)
+        Current week (all models): 33% used · day 3 of 7 · resets Jan 2, 2027 at 7am (America/Los_Angeles)
+        Current week (Fable): 44% used · resets Jan 2, 2027 at 7am (America/Los_Angeles)
+
+        What's contributing to your usage?
+        Approximate · sessions on this machine only · shares overlap
+
+        Last 24h · 1332 requests · 8 sessions
+          94%  Start fresh when you switch tasks · run /clear
+          59%  Check which models your subagents use · share covers whole sessions, not only subagents
+          31%  Trim ~/code/app/docs/INDEX.md · 28k tokens per request
+          Top subagents: general-purpose 9%
+          Top MCP servers: claude-in-chrome 2%
+        """, limits: [("Current session", 61), ("Current week (all models)", 33), ("Current week (Fable)", 44)], hasBreakdown: true),
     ]
 }
 
@@ -90,6 +108,9 @@ final class ClaudeFormatFixtureTests: XCTestCase {
             XCTAssertEqual(snapshot.limits.map(\.label), fixture.limits.map(\.0), fixture.version)
             XCTAssertEqual(snapshot.limits.map(\.usedPercent), fixture.limits.map(\.1), fixture.version)
             XCTAssertTrue(snapshot.limits.allSatisfy { ($0.resetsAt ?? .distantFuture) > now }, fixture.version)
+            if fixture.version == "2.1.358, year boundary" {
+                XCTAssertEqual(snapshot.limits.compactMap(\.resetsAt).count, 3, "year-boundary resets must parse")
+            }
             XCTAssertNil(snapshot.formatNotice, fixture.version)
             XCTAssertNil(ClaudeUsageCache.flagPartial(snapshot).formatNotice, fixture.version)
             XCTAssertEqual(snapshot.breakdown?.isEmpty == false, fixture.hasBreakdown, fixture.version)
